@@ -1,0 +1,33 @@
+const CACHE='agm-shell-v33';
+const ASSETS=['./','index.html','style.css','app.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(ASSETS);
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  const names=await caches.keys();
+  await Promise.all(names.filter(name=>name.startsWith('agm-shell-')&&name!==CACHE).map(name=>caches.delete(name)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url=new URL(request.url), scope=new URL(self.registration.scope);
+  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+  const relative=url.pathname.slice(scope.pathname.length);
+  if(!ASSETS.includes(relative)&&request.mode!=='navigate')return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    try{
+      const response=await fetch(request);
+      if(!response.ok)throw new Error('Network response unavailable');
+      if(relative==='snapshot.json'&&response.headers.get('content-type')?.includes('json')){
+        try{await cache.put(request,response.clone())}catch{}
+      }
+      return response;
+    }catch{
+      return (await cache.match(request))||(request.mode==='navigate'&&await cache.match('index.html'))||Response.error();
+    }
+  })());
+});

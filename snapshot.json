@@ -1,0 +1,574 @@
+{
+  "entries": [
+    {
+      "id": "a546b123ec637dc1aaa2",
+      "url": "https://github.com/nesbox/TIC-80",
+      "title": "TIC-80",
+      "source": "fantasy",
+      "category": "Fantasy console",
+      "image": "",
+      "description": "Upstream project license: MIT. TIC-80 engine; community carts have separate terms.",
+      "published": "",
+      "tags": [
+        "Fantasy console",
+        "MIT"
+      ],
+      "feeds": [
+        "tic:new"
+      ],
+      "license": "MIT",
+      "checked": "2026-11-27T03:26:29+00:00"
+    },
+    {
+      "id": "c906b218323ad47f59b1",
+      "url": "https://github.com/aduros/wasm4",
+      "title": "WASM-4",
+      "source": "fantasy",
+      "category": "Fantasy console",
+      "image": "",
+      "description": "Upstream project license: ISC. Fantasy console and toolchain; individual games are separate.",
+      "published": "",
+      "tags": [
+        "Fantasy console",
+        "ISC"
+      ],
+      "feeds": [
+        "open:fantasy"
+      ],
+      "license": "ISC",
+      "checked": "2026-11-27T03:26:29+00:00"
+    },
+    {
+      "id": "b0c7ce82bef6cd24c17c",
+      "url": "https://github.com/libretro/RetroArch/releases",
+      "title": "RetroArch",
+      "source": "emulators",
+      "category": "Emulator frontend",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Frontend only; cores and game files have separate terms.",
+      "published": "",
+      "tags": [
+        "Emulator frontend",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "retroarch:releases"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:31+00:00"
+    },
+    {
+      "id": "cf72aa5c842fee56751f",
+      "url": "https://github.com/libretro/common-overlays",
+      "title": "RetroArch common overlays",
+      "source": "retroarch",
+      "category": "RetroArch overlays",
+      "image": "",
+      "description": "Upstream project license: CC-BY-4.0. Overlay collection; follow the source’s attribution and any file-specific terms.",
+      "published": "",
+      "tags": [
+        "RetroArch overlays",
+        "CC-BY-4.0"
+      ],
+      "feeds": [],
+      "license": "CC-BY-4.0",
+      "checked": "2026-11-27T03:26:37+00:00"
+    },
+    {
+      "id": "bf16b847dccf07834569",
+      "url": "https://github.com/rileytestut/Delta",
+      "title": "Delta",
+      "source": "emulators",
+      "category": "iOS emulator",
+      "image": "",
+      "description": "Upstream project license: AGPL-3.0. Official emulator source; distribution channel availability and game-file rights are separate.",
+      "published": "",
+      "tags": [
+        "iOS emulator",
+        "AGPL-3.0"
+      ],
+      "feeds": [],
+      "license": "AGPL-3.0",
+      "checked": "2026-11-27T03:26:30+00:00"
+    },
+    {
+      "id": "d1c84510b429c19a5da3",
+      "url": "https://github.com/TASEmulators/fceux",
+      "title": "FCEUX",
+      "source": "emulators",
+      "category": "Emulator",
+      "image": "",
+      "description": "Upstream project license: GPL-2.0. Emulator only; no game ROMs are included.",
+      "published": "",
+      "tags": [
+        "Emulator",
+        "GPL-2.0"
+      ],
+      "feeds": [],
+      "license": "GPL-2.0",
+      "checked": "2026-11-27T03:26:31+00:00"
+    },
+    {
+      "id": "c62b52f452015fec92c3",
+      "url": "https://github.com/OpenRA/OpenRA",
+      "title": "OpenRA",
+      "source": "ports",
+      "category": "Remake engine",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. The engine is open source; game assets are governed separately.",
+      "published": "",
+      "tags": [
+        "Remake engine",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:remake"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:32+00:00"
+    },
+    {
+      "id": "1f853cf621c879fd8a10",
+      "url": "https://github.com/OpenXcom/OpenXcom",
+      "title": "OpenXcom",
+      "source": "ports",
+      "category": "Remake engine",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Requires separately acquired original game data.",
+      "published": "",
+      "tags": [
+        "Remake engine",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:remake"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:32+00:00"
+    },
+    {
+      "id": "a4c4d33ebf1dfab8de81",
+      "url": "https://github.com/OpenRCT2/OpenRCT2",
+      "title": "OpenRCT2",
+      "source": "ports",
+      "category": "Remake engine",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Requires separately acquired original game data.",
+      "published": "",
+      "tags": [
+        "Remake engine",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:remake"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:33+00:00"
+    },
+    {
+      "id": "64eb4a052dee200c2eba",
+      "url": "https://github.com/OpenMW/openmw",
+      "title": "OpenMW",
+      "source": "ports",
+      "category": "Remake engine",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Engine only; Morrowind assets are not included.",
+      "published": "",
+      "tags": [
+        "Remake engine",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:remake"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:33+00:00"
+    },
+    {
+      "id": "6021ab6feb0a18345cf2",
+      "url": "https://github.com/SuperTux/supertux",
+      "title": "SuperTux",
+      "source": "games",
+      "category": "Platformer",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Open-source game; see upstream notices for individual assets.",
+      "published": "",
+      "tags": [
+        "Platformer",
+        "GPL-3.0"
+      ],
+      "feeds": [],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:36+00:00"
+    },
+    {
+      "id": "73653b5046be2b9d7321",
+      "url": "https://github.com/dungeons-of-moria/umoria",
+      "title": "Umoria",
+      "source": "games",
+      "category": "Roguelike",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Open-source roguelike.",
+      "published": "",
+      "tags": [
+        "Roguelike",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:rogue"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:34+00:00"
+    },
+    {
+      "id": "15e4f1bde9c7eb5eeb99",
+      "url": "https://github.com/8bitworkshop/8bitworkshop",
+      "title": "8bitworkshop",
+      "source": "tools",
+      "category": "Retro creation toolkit",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Web-based toolkit; individual examples and dependencies may have separate licensing.",
+      "published": "",
+      "tags": [
+        "Retro creation toolkit",
+        "GPL-3.0"
+      ],
+      "feeds": [],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:37+00:00"
+    },
+    {
+      "id": "32562e110a2c1bd12c75",
+      "url": "https://github.com/chocolate-doom/chocolate-doom",
+      "title": "Chocolate Doom",
+      "source": "ports",
+      "category": "Source port",
+      "image": "",
+      "description": "Upstream project license: GPL-2.0. Engine only; use compatible game data you have rights to use.",
+      "published": "",
+      "tags": [
+        "Source port",
+        "GPL-2.0"
+      ],
+      "feeds": [
+        "open:ports"
+      ],
+      "license": "GPL-2.0",
+      "checked": "2026-11-27T03:26:33+00:00"
+    },
+    {
+      "id": "a4b6ed80275401a95133",
+      "url": "https://github.com/dhewm/dhewm3",
+      "title": "dhewm 3",
+      "source": "ports",
+      "category": "Source port",
+      "image": "",
+      "description": "Upstream project license: GPL-3.0. Engine only; original game data is separate.",
+      "published": "",
+      "tags": [
+        "Source port",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:ports"
+      ],
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:34+00:00"
+    },
+    {
+      "id": "2614210b03353cc4d742",
+      "title": "J2ME-Loader",
+      "url": "https://github.com/nikita36078/J2ME-Loader",
+      "description": "Upstream repository license: Apache-2.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "Apache-2.0",
+      "checked": "2026-11-27T03:26:28+00:00",
+      "tags": [
+        "Java ME emulator",
+        "Apache-2.0"
+      ],
+      "feeds": [],
+      "source": "classic",
+      "category": "Java ME emulator"
+    },
+    {
+      "id": "f78d9f0a4e7d38e629ce",
+      "title": "EKA2L1",
+      "url": "https://github.com/EKA2L1/EKA2L1",
+      "description": "Upstream repository license: GPL-3.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:28+00:00",
+      "tags": [
+        "Symbian and N-Gage emulator",
+        "GPL-3.0"
+      ],
+      "feeds": [],
+      "source": "classic",
+      "category": "Symbian and N-Gage emulator"
+    },
+    {
+      "id": "0aea39114ee0404b9e10",
+      "title": "cloudpilot-emu",
+      "url": "https://github.com/cloudpilot-emu/cloudpilot-emu",
+      "description": "Upstream repository license: GPL-3.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:29+00:00",
+      "tags": [
+        "Palm OS emulator",
+        "GPL-3.0"
+      ],
+      "feeds": [],
+      "source": "classic",
+      "category": "Palm OS emulator"
+    },
+    {
+      "id": "49900ccda4f7411b12da",
+      "title": "LIKO-12",
+      "url": "https://github.com/LIKO-12/LIKO-12",
+      "description": "Upstream repository license: MIT. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "MIT",
+      "checked": "2026-11-27T03:26:30+00:00",
+      "tags": [
+        "Fantasy console",
+        "MIT",
+        "Archived project"
+      ],
+      "feeds": [
+        "open:fantasy"
+      ],
+      "source": "fantasy",
+      "category": "Fantasy console"
+    },
+    {
+      "id": "733e33dd8f830067fe95",
+      "title": "fantasy",
+      "url": "https://github.com/paladin-t/fantasy",
+      "description": "Upstream repository license: CC0-1.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "CC0-1.0",
+      "checked": "2026-11-27T03:26:30+00:00",
+      "tags": [
+        "Fantasy console",
+        "CC0-1.0"
+      ],
+      "feeds": [
+        "open:fantasy"
+      ],
+      "source": "fantasy",
+      "category": "Fantasy console"
+    },
+    {
+      "id": "7a3ef044e15a8ace7d30",
+      "title": "mgba",
+      "url": "https://github.com/mgba-emu/mgba",
+      "description": "Upstream repository license: MPL-2.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "MPL-2.0",
+      "checked": "2026-11-27T03:26:31+00:00",
+      "tags": [
+        "GBA emulator",
+        "MPL-2.0"
+      ],
+      "feeds": [],
+      "source": "emulators",
+      "category": "GBA emulator"
+    },
+    {
+      "id": "5f27c82b978ae034a99e",
+      "title": "flycast",
+      "url": "https://github.com/flyinghead/flycast",
+      "description": "Upstream repository license: GPL-2.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-2.0",
+      "checked": "2026-11-27T03:26:32+00:00",
+      "tags": [
+        "Dreamcast emulator",
+        "GPL-2.0"
+      ],
+      "feeds": [],
+      "source": "emulators",
+      "category": "Dreamcast emulator"
+    },
+    {
+      "id": "bc8801cd215668db5494",
+      "title": "melonDS",
+      "url": "https://github.com/melonDS-emu/melonDS",
+      "description": "Upstream repository license: GPL-3.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:32+00:00",
+      "tags": [
+        "Nintendo DS emulator",
+        "GPL-3.0"
+      ],
+      "feeds": [],
+      "source": "emulators",
+      "category": "Nintendo DS emulator"
+    },
+    {
+      "id": "125d0d6ab5ce1059d589",
+      "title": "scummvm",
+      "url": "https://github.com/scummvm/scummvm",
+      "description": "Upstream repository license: GPL-3.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:33+00:00",
+      "tags": [
+        "Adventure engine",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:ports"
+      ],
+      "source": "ports",
+      "category": "Adventure engine"
+    },
+    {
+      "id": "b94ee9cbab09115d782d",
+      "title": "pixel-dungeon",
+      "url": "https://github.com/watabou/pixel-dungeon",
+      "description": "Upstream repository license: GPL-3.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:35+00:00",
+      "tags": [
+        "Roguelike",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:rogue"
+      ],
+      "source": "games",
+      "category": "Roguelike"
+    },
+    {
+      "id": "07434febb8d723efb6c1",
+      "title": "shattered-pixel-dungeon",
+      "url": "https://github.com/00-Evan/shattered-pixel-dungeon",
+      "description": "Upstream repository license: GPL-3.0. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "GPL-3.0",
+      "checked": "2026-11-27T03:26:35+00:00",
+      "tags": [
+        "Roguelike",
+        "GPL-3.0"
+      ],
+      "feeds": [
+        "open:rogue"
+      ],
+      "source": "games",
+      "category": "Roguelike"
+    },
+    {
+      "id": "6dfd6ffd7a40c217e112",
+      "title": "godot",
+      "url": "https://github.com/godotengine/godot",
+      "description": "Upstream repository license: MIT. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "MIT",
+      "checked": "2026-11-27T03:26:36+00:00",
+      "tags": [
+        "Game engine",
+        "MIT"
+      ],
+      "feeds": [],
+      "source": "tools",
+      "category": "Game engine"
+    },
+    {
+      "id": "f442a14a970ae3a35b3d",
+      "title": "phaser",
+      "url": "https://github.com/phaserjs/phaser",
+      "description": "Upstream repository license: MIT. Check upstream notices for asset terms and supported platforms.",
+      "image": "",
+      "published": "",
+      "license": "MIT",
+      "checked": "2026-11-27T03:26:36+00:00",
+      "tags": [
+        "Game framework",
+        "MIT"
+      ],
+      "feeds": [],
+      "source": "tools",
+      "category": "Game framework"
+    }
+  ],
+  "feeds": [],
+  "sources": [
+    {
+      "id": "classic",
+      "name": "Classic mobile",
+      "url": "https://github.com/",
+      "genre": "Java ME · N-Gage · Symbian · Palm OS",
+      "mode": "links"
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantasy consoles",
+      "url": "https://github.com/",
+      "genre": "Tiny engines and players",
+      "mode": "links"
+    },
+    {
+      "id": "emulators",
+      "name": "Emulators",
+      "url": "https://github.com/",
+      "genre": "iOS and cross-platform projects",
+      "mode": "links"
+    },
+    {
+      "id": "ports",
+      "name": "Remakes and ports",
+      "url": "https://github.com/",
+      "genre": "Open engines and adaptations",
+      "mode": "links"
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "url": "https://github.com/",
+      "genre": "Roguelikes, shooters and more",
+      "mode": "links"
+    },
+    {
+      "id": "tools",
+      "name": "Game-making tools",
+      "url": "https://github.com/",
+      "genre": "Engines and editors",
+      "mode": "links"
+    },
+    {
+      "id": "retroarch",
+      "name": "RetroArch lab",
+      "url": "https://github.com/",
+      "genre": "Shader and overlay references",
+      "mode": "links"
+    }
+  ],
+  "total": 28,
+  "counts": {
+    "classic": 3,
+    "fantasy": 4,
+    "emulators": 6,
+    "ports": 7,
+    "games": 4,
+    "tools": 3,
+    "retroarch": 1
+  },
+  "updated": "2026-11-27T03:26:37+00:00"
+}
