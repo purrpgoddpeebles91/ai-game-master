@@ -10,6 +10,11 @@ function = source[start:end]
 assert "case 'next-up':nextUp()" in source
 assert "id==='nextUpQuery'" in source and "data-next-up-more" in source
 assert 'nextUpCache=null' in source and "'shelf','sessions','local'" in source
+assert 'function saveNextUpShelf(form)' in source and 'data-next-up-more' in source
+assert 'nothing is removed' in source
+helper_start = source.index('function addNextUpToCollection(')
+helper_end = source.index('\nfunction saveNextUpShelf(', helper_start)
+collection_helper = source[helper_start:helper_end]
 
 node_test = r'''const vm=require('vm'),assert=require('assert');
 const fn=process.env.NEXT_UP_FN;
@@ -37,7 +42,24 @@ const finishedRank=rank({shelf:{[saved.id]:{...saved,playStatus:'finished'},[sav
 assert.equal(playingRank[0].item.id,'current');assert.equal(finishedRank[0].item.id,'adventure','tracked status changes ranking signal');
 assert.equal(rank({shelf:{},entries:[best]}).length,0,'cold start does not invent preferences');
 assert.equal(rank({shelf:{[saved.id]:saved},entries:[best]}).length,1);
-console.log('Next up ranking, explanations, exclusions, saved-item filtering, status weighting and cold-start behavior passed');'''
+const collectionFn=process.env.NEXT_UP_COLLECTION_FN;
+const item1={id:'game-a',title:'Game A',url:'https://games.test/a',tags:['fantasy console'],license:'CC0'};
+const item2={id:'game-b',title:'Game B',url:'https://games.test/b',tags:['pico-8'],provider:'PICO-8 on itch.io'};
+const shelf={},collections=[],collectionRows=[{item:item1},{item:item2}];
+const add=vm.runInNewContext(collectionFn+'; addNextUpToCollection', {shelf,collections,Date,Math});
+let result=add(collectionRows,'Shortlist');
+assert.equal(result.created,true);assert.equal(result.backlogAdded,2);assert.equal(result.shelfAdded,2);
+assert.deepEqual(Object.keys(shelf).sort(),['game-a','game-b']);
+assert.equal(shelf['game-a'].license,'CC0','source/license metadata remains intact');
+const originalId=result.collection.id;
+result=add([{item:item1}],'shortlist');
+assert.equal(result.collection.id,originalId,'existing shelf is reused case-insensitively');
+assert.equal(result.created,false);assert.equal(result.backlogAdded,0);assert.equal(result.shelfAdded,0,'existing entries are not duplicated');
+assert.equal(collections.length,1);assert.equal(result.collection.items.length,2);
+const full=Array.from({length:100},(_,i)=>({id:String(i),name:'Shelf '+i,items:[]}));
+assert.equal(vm.runInNewContext(collectionFn+'; addNextUpToCollection', {shelf:{},collections:full,Date,Math})(collectionRows,'Overflow'),null,'collection limit is respected');
+console.log('Next up ranking, exclusions, progress weighting, local shelf creation, merge safety and limits passed');'''
 import os
 os.environ['NEXT_UP_FN'] = function
+os.environ['NEXT_UP_COLLECTION_FN'] = collection_helper
 subprocess.run(['node', '-e', node_test], cwd=root, env=os.environ, check=True)

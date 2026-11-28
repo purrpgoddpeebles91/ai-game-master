@@ -114,3 +114,8 @@ Open **Sections → Next up** or use **Find my next game** from the Backlog. It 
 ## v71: cleaner recommendation signals
 
 The Next up shortlist ignores tags that exactly repeat a repository license or describe an archived/unmaintained project, so legal and project-status metadata do not masquerade as personal taste.
+
+
+## v72: turn Next up picks into a shelf
+
+On **Next up**, name a personal shelf and save the ranked picks currently shown to it in one step. This also adds those listings to the local backlog; use **Show more** first to include additional picks. If the shelf name already exists, the picks are added without removing anything. Listings keep their source links and metadata, and all changes remain in this browser. The suggestions still come only from already-loaded listings and local backlog signals.
