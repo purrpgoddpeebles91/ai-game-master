@@ -28,6 +28,7 @@ jobs:
         id: change
         env:
           EVENT: ${{ github.event_name }}
+          AGM_GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" != push ]; then
             if ! python3 .github/catalog-tools/refresh.py; then

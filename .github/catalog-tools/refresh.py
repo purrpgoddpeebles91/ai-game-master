@@ -7,7 +7,7 @@ from urllib.parse import urlsplit,urlunsplit,urljoin
 from urllib.request import urlopen,Request
 from xml.etree import ElementTree
 from pathlib import Path
-import hashlib,json,re,sys
+import hashlib,json,os,re,sys
 SITE=Path(__file__).resolve().parents[2]
 ARCHIVE=SITE/'catalog'; DATA='window.AGM_CATALOG_CHUNKS.push('; MANIFEST='window.AGM_CATALOG_FILES='
 FEEDS=[('Browser / itch.io','itch.io','https://itch.io/games/newest/platform-web.xml'),('PICO-8','itch.io','https://itch.io/games/newest/free/platform-web/tag-pico-8.xml'),('TIC-80','itch.io','https://itch.io/games/newest/free/platform-web/tag-tic-80.xml'),('WASM-4','itch.io','https://itch.io/games/newest/tag-wasm-4.xml'),('PC / Steam','Steam','https://store.steampowered.com/feeds/newreleases.xml')]
@@ -20,7 +20,11 @@ FEEDS += [(label, 'itch.io', f'https://itch.io/games/newest/platform-web/tag-{ta
 EMUS={'libretro/RetroArch':'RetroArch','mamedev/mame':'MAME','ares-emulator/ares':'ares','mgba-emu/mgba':'mGBA','dolphin-emu/dolphin':'Dolphin','PCSX2/pcsx2':'PCSX2','PPSSPP/ppsspp':'PPSSPP','RPCS3/rpcs3':'RPCS3','stenzek/duckstation':'DuckStation'}
 
 def get(url):
- with urlopen(Request(url,headers={'User-Agent':'AI-Game-Master (public metadata index)','Accept':'application/json' if '/repos/' in url else '*/*'}),timeout=16) as r:
+ req=Request(url,headers={'User-Agent':'AI-Game-Master (public metadata index)','Accept':'application/json' if '/repos/' in url else '*/*'})
+ token=os.environ.get('AGM_GITHUB_TOKEN')
+ if token and url.startswith('https://api.github.com/repos/'):
+  req.add_unredirected_header('Authorization','Bearer '+token)
+ with urlopen(req,timeout=16) as r:
   raw=r.read(2_000_001)
   if len(raw)>2_000_000: raise ValueError('response exceeded fetch safety budget')
   return raw.decode('utf8')

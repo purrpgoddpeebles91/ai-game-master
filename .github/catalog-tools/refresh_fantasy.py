@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 from collections import defaultdict
 from datetime import date
@@ -22,7 +23,11 @@ REPO = re.compile(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?\Z')
 
 
 def read(url, cap):
-    with urlopen(Request(url, headers={'User-Agent': 'AI-Game-Master-Catalog/1.0'}), timeout=25) as r:
+    req = Request(url, headers={'User-Agent': 'AI-Game-Master-Catalog/1.0'})
+    token = os.environ.get('AGM_GITHUB_TOKEN')
+    if token and url.startswith(API):
+        req.add_unredirected_header('Authorization', 'Bearer ' + token)
+    with urlopen(req, timeout=25) as r:
         data = r.read(cap + 1)
     if len(data) > cap:
         raise ValueError('Release response exceeds size limit')
