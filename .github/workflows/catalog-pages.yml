@@ -22,19 +22,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
-      - name: Collect selected public feeds and retain prior records
+      - name: Check the World Catalog merge
+        run: python3 .github/catalog-tests/world_refresh_test.py
+      - name: Refresh the catalogs and retain prior records
         id: change
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != push ]; then python3 .github/catalog-tools/refresh.py; fi
-          git add -- catalog
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh catalog metadata'
-            git push origin HEAD:gh-pages
+          if [ "$EVENT" != push ]; then
+            if ! python3 .github/catalog-tools/refresh.py; then
+              echo '::warning::Selected feed refresh did not finish; prior feed catalog retained.'
+              git restore -- catalog/*.json
+            fi
+            if ! python3 .github/catalog-tools/refresh_world.py; then
+              echo '::warning::Wikidata refresh did not finish; prior World Catalog and cursor retained.'
+              git restore -- catalog/world-2026-10-30 .github/catalog-tools/world-state.json
+              git clean -fd -- catalog/world-2026-10-30
+            fi
+          fi
+          git add -A -- catalog .github/catalog-tools/world-state.json
+          if ! git diff --cached --quiet -- catalog; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           elif [ "$EVENT" != schedule ]; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh catalog metadata'
+            git push origin HEAD:gh-pages
           fi
       - name: Assemble only public site files
         if: steps.change.outputs.publish == 'true'
