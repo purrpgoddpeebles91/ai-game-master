@@ -99,3 +99,8 @@ Open **Sections → Coverage map** to compare published dataset manifest counts,
 ## v67: browse first-seen source finds
 
 Open **Sections → New finds** (also linked from Coverage map) to search and filter the retained first-seen log by title, source and platform, inspect source dates, and save original listing links to the local backlog. It shows only records retained from the configured selected-source checks; missing results do not imply the whole web was searched.
+
+
+## v68: local play and reading journal
+
+From **Sections → Play & reading log** or the Backlog, record a play/reading session for a saved listing, with an optional time, duration, and note. The log shows local totals and a searchable timeline; entries stay in this browser and are explicitly user-entered, not platform-verified playtime. The full library backup now carries the session journal and merges it on restore, while older version-1 backups remain compatible. No activity is sent to a game service, and the feature copies no game files or media.

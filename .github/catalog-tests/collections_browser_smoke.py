@@ -1,4 +1,4 @@
-"""Mobile regression test for v64 collections, details, arcade and responsive UI."""
+"""Mobile regression test for v68 session journal, collections, details, arcade and responsive UI."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -56,6 +56,33 @@ with sync_playwright() as p:
     page.locator('[data-play-status]').select_option('playing')
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('[data-play-status]').first).to_have_value('playing')
+    page.get_by_role('button', name='Log play session').click()
+    page.locator('#sessionMinutes').fill('45')
+    page.locator('#sessionNote').fill('Reached the next checkpoint')
+    page.get_by_role('button', name='Save session').click()
+    page.goto(url+'#play-log', wait_until='domcontentloaded')
+    expect(page.locator('#sessionList .sessionEntry')).to_have_count(1)
+    expect(page.locator('#sessionList')).to_contain_text('Reached the next checkpoint')
+    expect(page.locator('#sessionList')).to_contain_text('45 min')
+    # A sourced print listing uses the reading-specific status and journal label.
+    page.goto(url+'#magazine', wait_until='domcontentloaded')
+    page.get_by_role('button', name='Print & comics').click()
+    page.wait_for_function("document.querySelectorAll('#issueDeck .issue').length > 0")
+    publication=page.locator('#issueDeck .issue').first.locator('h2').inner_text()
+    page.locator('#issueDeck select[data-issue-track]').first.select_option('want')
+    page.goto(url+'#backlog', wait_until='domcontentloaded')
+    pub_card=page.locator('#backlogGrid .tile').filter(has_text=publication)
+    expect(pub_card).to_have_count(1)
+    expect(pub_card.locator('[data-play-status]')).to_contain_text('Want to read')
+    pub_card.get_by_role('button', name='Log reading').click()
+    page.locator('#sessionMinutes').fill('12')
+    page.locator('#sessionNote').fill('Checked the issue index')
+    page.get_by_role('button', name='Save session').click()
+    page.goto(url+'#play-log', wait_until='domcontentloaded')
+    expect(page.locator('#sessionList .sessionEntry')).to_have_count(2)
+    pub_log=page.locator('#sessionList .sessionEntry').filter(has_text=publication)
+    expect(pub_log).to_contain_text('READING')
+    expect(pub_log).to_contain_text('12 min')
     page.goto(url+'#collections', wait_until='domcontentloaded')
     expect(page.locator('.collectionCard')).to_contain_text('Fantasy consoles')
     expect(page.locator('.collectionCard')).to_contain_text('1 listing')
@@ -67,24 +94,42 @@ with sync_playwright() as p:
     # A portable collection backup must retain the saved entry, status and shelf membership.
     page.goto(url+'#backlog', wait_until='domcontentloaded')
     with page.expect_download() as download_info:
-        page.get_by_role('button', name='Backup backlog + shelves').click()
+        page.get_by_role('button', name='Backup library + shelves + log').click()
     backup=download_info.value
     payload=Path(backup.path()).read_bytes()
     archive=json.loads(payload)
     assert archive['schema']=='ai-game-master-collections' and archive['version']==1
     assert archive['backlog'][0]['playStatus']=='playing'
     assert archive['collections'][0]['items']==[archive['backlog'][0]['url']]
+    assert len(archive['sessions'])==2
+    assert any(s['title']=='TIC-80' and s['minutes']==45 and s['kind']=='play' for s in archive['sessions'])
+    assert any(s['title']==publication and s['minutes']==12 and s['kind']=='reading' for s in archive['sessions'])
     page.evaluate('localStorage.clear()')
     page.goto(url+'#backlog', wait_until='domcontentloaded')
     page.wait_for_selector('#restoreCollections')
     page.locator('#restoreCollections').set_input_files({'name':'library-backup.json','mimeType':'application/json','buffer':payload})
-    expect(page.locator('#toast')).to_contain_text('Restored 1 shelves and 1 backlog entries')
+    expect(page.locator('#toast')).to_contain_text('Restored 1 shelves, 2 backlog entries and 2 sessions')
+    page.goto(url+'#play-log', wait_until='domcontentloaded')
+    expect(page.locator('#sessionList .sessionEntry')).to_have_count(2)
+    expect(page.locator('#sessionList')).to_contain_text('Reached the next checkpoint')
+    page.locator('[data-session-delete]').first.click()
+    expect(page.locator('#sessionList .sessionEntry')).to_have_count(1)
+    page.locator('[data-session-delete]').click()
+    expect(page.locator('#sessionList')).to_contain_text('No sessions match yet')
     page.goto(url+'#collections', wait_until='domcontentloaded')
     expect(page.locator('.collectionCard')).to_contain_text('Fantasy consoles')
     page.locator('.collectionCard').click()
     expect(page.locator('.collectionItems .tile')).to_have_count(1)
     page.locator('[data-collection-remove]').click()
     expect(page.locator('main')).to_contain_text('This shelf is empty')
+    # Pre-v68 version-1 backups have no session array; they still restore cleanly.
+    legacy={k:v for k,v in archive.items() if k!='sessions'}
+    page.evaluate('localStorage.clear()')
+    page.goto(url+'#backlog', wait_until='domcontentloaded')
+    page.locator('#restoreCollections').set_input_files({'name':'legacy-library-backup.json','mimeType':'application/json','buffer':json.dumps(legacy).encode()})
+    expect(page.locator('#toast')).to_contain_text('Restored 1 shelves, 2 backlog entries and 0 sessions')
+    page.goto(url+'#play-log', wait_until='domcontentloaded')
+    expect(page.locator('#sessionList')).to_contain_text('No sessions match yet')
 
     # Arcade skin and the core wheel/plinko/gacha draw interactions remain functional.
     for machine, button in [('wheel','Spin the wheel'),('gacha','Turn the handle'),('plinko','Drop a chip')]:
@@ -106,10 +151,14 @@ with sync_playwright() as p:
         page.wait_for_selector('#collectionCreateForm')
         overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
         assert not overflow, f'horizontal overflow at {width}px: {page.evaluate("[document.documentElement.scrollWidth,window.innerWidth]")}'
+        page.goto(url+'#play-log', wait_until='domcontentloaded')
+        page.wait_for_selector('#sessionStats')
+        overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
+        assert not overflow, f'session log horizontal overflow at {width}px'
         page.goto(url+'#arcade/gacha', wait_until='domcontentloaded')
         page.wait_for_selector('button[data-draw=\"gacha\"]')
         overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
         assert not overflow, f'arcade horizontal overflow at {width}px: {page.evaluate("[document.documentElement.scrollWidth,window.innerWidth]")}' 
     assert not errors, errors
-    print('PASS: responsive 320/390/768px collection + arcade layouts; updated icons; search/detail/related picks; backlog + collection backup/restore/persistence/removal; all 21 machines and 48 skins; wheel/gacha/plinko draws; no JS errors')
+    print('PASS: responsive 320/390/768px collection + session log + arcade layouts; updated icons; search/detail/related picks; backlog + collection backup/restore/session journal roundtrip/persistence/removal; all 21 machines and 48 skins; wheel/gacha/plinko draws; no JS errors')
     context.close(); browser.close(); server.shutdown()
