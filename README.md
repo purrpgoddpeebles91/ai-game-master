@@ -4,7 +4,7 @@ The public, installable web-app build serves selected catalog metadata alongside
 
 The site is public. The app is local-first: saved backlog items and catalog imports are kept in this browser on this device, not synced to an account. Searches may contact the source services named in the app. No third-party game files or ROMs are hosted here.
 
-On iPhone, open the site in Safari, tap Share, choose Add to Home Screen, then tap Add. The web app is separate from a native App Store or TestFlight app.
+On iPhone, open the site in Safari (not inside another app), tap Share → Add to Home Screen, turn on Open as Web App if shown, then tap Add and launch the new icon. To move your local library, download a full library backup on the old device and restore it from Backlog on the new one. Keep a backup before clearing browser data. The web app is separate from a native App Store or TestFlight app. New service-worker releases show an “Update ready · Reload” button; your saved library remains in browser storage when the page reloads.
 
 ## Magazine release (v46)
 

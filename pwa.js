@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
   const installButton=document.querySelector('#installApp');
+  const updateButton=document.querySelector('#updateApp');
   const helpButton=document.querySelector('#installHelpToggle');
   const helpPanel=document.querySelector('#installHelp');
   helpButton?.addEventListener('click',()=>{const open=helpPanel?.hidden; if(helpPanel)helpPanel.hidden=!open; helpButton.setAttribute('aria-expanded',String(!!open));});
@@ -22,6 +23,12 @@
     finally{installButton.disabled=false}
   });
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-    navigator.serviceWorker.register('sw.js?v=68',{scope:'./'}).catch(()=>{});
+    let hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(hadController&&updateButton)updateButton.hidden=false;
+      hadController=true;
+    });
+    updateButton?.addEventListener('click',()=>location.reload());
+    navigator.serviceWorker.register('sw.js?v=69',{scope:'./'}).catch(()=>{});
   }
 })();
