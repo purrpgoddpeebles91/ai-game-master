@@ -35,3 +35,7 @@ The refresh uses larger bounded batches to work through the historical Wikidata 
 ## Interactive fiction (v50)
 
 World Catalog now has an **Interactive fiction** shelf containing 15,747 IFDB listing titles and source links. Try `Zork` or `Arnold the Adventurer III`. It uses the same searchable swipe cards and local tracker, and recently loaded title shards can be reopened offline. This source is a dated public export, not an hourly crawler. See [catalog credits](CATALOG-NOTICE.md).
+
+### Steam shelf
+
+Open `#world/steam` to search 35,222 distinct Steam app IDs from a pinned OpenGameDB snapshot (July 2026 repository revision). The shelf supports direct store links and local tracker saves. This is a static metadata snapshot, not a current census or count of unique games; some Steam entries can be non-games or unavailable and may overlap other shelves. See `CATALOG-NOTICE.md` for attribution.

@@ -30,6 +30,9 @@ with sync_playwright() as p:
             link=nav.get_by_role('link',name=label,exact=label!='Backlog')
             link.click()
             expect(link).to_have_attribute('aria-current','page')
+            if label == 'World catalog':
+                expect(page.locator('#worldSummary')).to_contain_text('searchable game records')
+                assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
         if width==375 and len(sys.argv)>2:
             page.screenshot(path=sys.argv[2])
