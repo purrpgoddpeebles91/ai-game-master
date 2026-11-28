@@ -45,6 +45,11 @@ jobs:
               git restore -- catalog/fcdb
               git clean -fd -- catalog/fcdb
             fi
+            if ! python3 .github/catalog-tools/refresh_j2me.py; then
+              echo '::warning::Libretro J2ME refresh did not finish; prior listings retained.'
+              git restore -- catalog/libretro-j2me
+              git clean -fd -- catalog/libretro-j2me
+            fi
           fi
           git add -A -- catalog .github/catalog-tools/world-state.json
           if ! git diff --cached --quiet -- catalog; then

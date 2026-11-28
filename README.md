@@ -43,3 +43,7 @@ Open `#world/steam` to search 35,222 distinct Steam app IDs from a pinned OpenGa
 ### Fantasy consoles
 
 Open `#world/fantasy` for the Fantasy Console Database shelf. Search by the beginning of a title, filter by PICO-8, TIC-80, Pyxel or PyxelPico, and save picks to the local tracker. The initial versions are August–September 2026 releases. The hourly workflow checks the four upstream release digests; changed packages are validated before their metadata is published. If upstream has not published a new release, the catalog stays on the existing snapshot. This is a title-and-link index, not a collection of downloadable cartridges or a count of unique games across catalogs.
+
+### Java mobile
+
+Open `#world/j2me` to find and track Java mobile titles using the Libretro J2ME database. This is a metadata shelf containing both games and other apps, grouped by normalized title. Links point to the source catalog, not to downloads. The scheduled GitHub job checks the source file revision and imports on change, retaining the last good index on failure. See the catalog notice for credits and the CC BY-SA 4.0 terms.
