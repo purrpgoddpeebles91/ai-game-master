@@ -110,7 +110,7 @@ const worldCatalog = (() => {
   void index(source).then(meta=>{
    if($('#worldSearch')!==form)return;
    if(j2me){if(!/^[0-9a-f]{40}$/.test(meta.sourceRevision))throw Error('Invalid J2ME revision');$('#worldSummary').textContent=`${meta.count.toLocaleString()} Java mobile title groups · includes games and apps`;return;}
-   if(steam){$('#worldSummary').textContent=`${meta.count.toLocaleString()} Steam app listings · OpenGameDB snapshot (July 2026 repository revision)`;return;}
+   if(steam){$('#worldSummary').textContent=`${meta.count.toLocaleString()} Steam app listings · OpenGameDB snapshot`;return;}
    if(fiction){$('#worldSummary').textContent=`${meta.count.toLocaleString()} interactive fiction listings · IFDB snapshot${typeof meta.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(meta.date)?`, ${meta.date}`:''}`;return;}
    const opts=Object.entries(meta.platforms).filter(([,label])=>label).sort((a,b)=>a[1].localeCompare(b[1]));
    for(const [id,label] of opts)form.elements.platform.add(new Option(label,id));
