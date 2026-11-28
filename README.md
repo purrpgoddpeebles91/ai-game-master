@@ -104,3 +104,8 @@ Open **Sections → New finds** (also linked from Coverage map) to search and fi
 ## v68: local play and reading journal
 
 From **Sections → Play & reading log** or the Backlog, record a play/reading session for a saved listing, with an optional time, duration, and note. The log shows local totals and a searchable timeline; entries stay in this browser and are explicitly user-entered, not platform-verified playtime. The full library backup now carries the session journal and merges it on restore, while older version-1 backups remain compatible. No activity is sent to a game service, and the feature copies no game files or media.
+
+
+## v70: personal Next up shortlist
+
+Open **Sections → Next up** or use **Find my next game** from the Backlog. It ranks unsaved, already-loaded listings by overlap with the tags and categories in your saved games, weighted by their local progress status and repeated user-entered sessions. Each pick shows the metadata match that contributed to it; a filter and Show more keep the shortlist usable. The scoring runs locally, preserves source links, and does not imply a review, compatibility result, complete web search, or uploaded play history. Existing library data and backup formats are unchanged.
