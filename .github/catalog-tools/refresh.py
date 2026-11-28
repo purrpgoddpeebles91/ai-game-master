@@ -11,6 +11,12 @@ import hashlib,json,re,sys
 SITE=Path(__file__).resolve().parents[2]
 ARCHIVE=SITE/'catalog'; DATA='window.AGM_CATALOG_CHUNKS.push('; MANIFEST='window.AGM_CATALOG_FILES='
 FEEDS=[('Browser / itch.io','itch.io','https://itch.io/games/newest/platform-web.xml'),('PICO-8','itch.io','https://itch.io/games/newest/free/platform-web/tag-pico-8.xml'),('TIC-80','itch.io','https://itch.io/games/newest/free/platform-web/tag-tic-80.xml'),('WASM-4','itch.io','https://itch.io/games/newest/tag-wasm-4.xml'),('PC / Steam','Steam','https://store.steampowered.com/feeds/newreleases.xml')]
+# Publisher-provided RSS browse feeds: tags are source labels, not verified platform compatibility.
+FEEDS += [(label, 'itch.io', f'https://itch.io/games/newest/platform-web/tag-{tag}.xml')
+          for label, tag in [('PICO-8','pico-8'),('TIC-80','tic-80'),('WASM-4','wasm-4'),
+            ('Bitsy','bitsy'),('GB Studio','gb-studio'),('MicroStudio','microstudio'),
+            ('PuzzleScript','puzzlescript'),('Twine','twine'),('LowRes NX','lowres-nx'),
+            ('Pixel Vision 8','pixel-vision-8'),('Pyxel','pyxel'),('Fantasy console (tag)','fantasy-console')]]
 EMUS={'libretro/RetroArch':'RetroArch','mamedev/mame':'MAME','ares-emulator/ares':'ares','mgba-emu/mgba':'mGBA','dolphin-emu/dolphin':'Dolphin','PCSX2/pcsx2':'PCSX2','PPSSPP/ppsspp':'PPSSPP','RPCS3/rpcs3':'RPCS3','stenzek/duckstation':'DuckStation'}
 
 def get(url):
@@ -79,7 +85,7 @@ def main():
     if not batch:raise ValueError('upstream returned zero eligible records')
     for r in batch:
      prev=old.get(r[0]);
-     if prev and prev[3]=='itch.io' and prev[2]!='Browser / itch.io' and r[2]=='Browser / itch.io':continue
+     if prev and prev[3]=='itch.io' and prev[2]!='Browser / itch.io' and r[2] in ('Browser / itch.io', 'Fantasy console (tag)'):continue
      old[r[0]]=r
     print(f'{name}: {len(batch)} valid records seen')
    except Exception as e: errors+=1;print(f'{name}: {type(e).__name__}: {e}',file=sys.stderr)

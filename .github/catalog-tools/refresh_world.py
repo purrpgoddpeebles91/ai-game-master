@@ -32,6 +32,10 @@ def write(path, value):
     temp.replace(path)
 
 
+class WindowFull(ValueError):
+    pass
+
+
 class Query:
     def __init__(self):
         self.calls = 0
@@ -74,7 +78,8 @@ def window(query, start, end):
       ?g wdt:P31 wd:Q7889; schema:dateModified ?modified; rdfs:label ?label.
       FILTER(?modified >= "{iso(start)}"^^xsd:dateTime && ?modified < "{iso(end)}"^^xsd:dateTime)
       FILTER(LANG(?label) = "en")
-      OPTIONAL {{ ?g wdt:P400 ?platform }}
+      OPTIONAL {{ ?g wdt:P400 ?platform .
+        FILTER(REGEX(STR(?platform), "^https?://www[.]wikidata[.]org/entity/Q[1-9][0-9]*$")) }}
       OPTIONAL {{ ?g p:P577 ?statement . ?statement a wikibase:BestRank; psv:P577 ?value .
         ?value wikibase:timeValue ?time; wikibase:timePrecision ?precision.
         FILTER(?precision >= 9 && REGEX(STR(?time), "^[0-9]{{4}}-"))
@@ -82,10 +87,7 @@ def window(query, start, end):
       }}
     }} GROUP BY ?g ?label LIMIT {LIMIT}''')
     if len(rows) >= LIMIT:
-        if end - start <= timedelta(minutes=15):
-            raise ValueError('A short change window exceeded the result limit')
-        mid = start + (end - start) / 2
-        return window(query, start, mid) | window(query, mid, end)
+        raise WindowFull('Wikidata window reached the result cap')
     records = {}
     for row in rows:
         item = qid(row['g']['value'])
@@ -120,13 +122,33 @@ def refresh(root, state, now, query):
         print('No newly eligible Wikidata edit window')
         return
     start = max(SEED, cursor - timedelta(hours=2)) if cutoff - cursor <= timedelta(hours=6) else cursor
-    records, end = {}, start
-    for _ in range(4):
-        if end >= cutoff:
+    # Complete windows in order. If the source is busy or a window is too dense,
+    # retain the contiguous prefix rather than retrying already completed windows.
+    span = timedelta(days=2) if cutoff - cursor >= timedelta(days=4) else timedelta(hours=6)
+    records, end, completed = {}, start, 0
+    for _ in range(9):  # leave room for platform-label reads in the 14-call budget
+        if end >= cutoff or completed >= 4:
             break
-        next_end = min(end + timedelta(hours=6), cutoff)
-        records.update(window(query, end, next_end))
+        next_end = min(end + span, cutoff)
+        try:
+            records.update(window(query, end, next_end))
+        except WindowFull:
+            if next_end - end <= timedelta(minutes=15):
+                if end <= cursor:
+                    raise
+                print(f'Unfinished dense Wikidata window starts at {iso(end)}')
+                break
+            span = max(timedelta(minutes=15), (next_end - end) / 2)
+            continue
+        except (TimeoutError, HTTPError, RuntimeError) as exc:
+            if end <= cursor:
+                raise
+            print(f'Wikidata stopped before {iso(next_end)}: {exc}; preserving completed windows')
+            break
         end = next_end
+        completed += 1
+    if end <= cursor:
+        raise RuntimeError('No complete new window reached; the previous cursor was retained')
 
     index = root / 'index.json'
     meta = json.loads(index.read_text())

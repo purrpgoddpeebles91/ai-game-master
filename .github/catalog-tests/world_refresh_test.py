@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import TestCase, main
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'catalog-tools'))
-from refresh_world import SEED, iso, refresh, write
+from refresh_world import LIMIT, SEED, iso, refresh, write
 
 
 def entity(q):
@@ -53,6 +53,48 @@ class WorldRefresh(TestCase):
                 refresh(root, state, SEED + timedelta(hours=5), missing_label)
             self.assertEqual(before, state.read_bytes())
             self.assertEqual(unchanged, {p:p.read_bytes() for p in root.rglob('*.json')})
+
+
+    def test_historical_windows_are_bounded(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'world'
+            (root / 'titles').mkdir(parents=True)
+            state = Path(folder) / 'state.json'
+            write(root / 'index.json', {'count': 0, 'keys': [], 'platforms': {}})
+            queries = []
+
+            def empty(query):
+                queries.append(query)
+                return []
+
+            refresh(root, state, SEED + timedelta(days=30), empty)
+            self.assertEqual(len(queries), 4)
+            self.assertIn(iso(SEED + timedelta(days=2)), queries[0])
+            self.assertNotIn('wikibase:SomeValue', queries[0])
+            self.assertIn('wikidata[.]org/entity/Q[1-9][0-9]*', queries[0])
+            self.assertEqual(json.loads(state.read_text()), {'cursor':iso(SEED + timedelta(days=8))})
+
+
+    def test_dense_windows_split_and_timeout_retains_prefix(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'world'
+            (root / 'titles').mkdir(parents=True)
+            state = Path(folder) / 'state.json'
+            write(root / 'index.json', {'count': 0, 'keys': [], 'platforms': {}})
+            queries = []
+
+            def busy(query):
+                queries.append(query)
+                if len(queries) == 1:
+                    return [{}] * LIMIT
+                if len(queries) == 3:
+                    raise TimeoutError('upstream stalled')
+                return [row('Q7', 'Saved before timeout')]
+
+            refresh(root, state, SEED + timedelta(days=30), busy)
+            self.assertIn(iso(SEED + timedelta(days=1)), queries[1])
+            self.assertEqual(json.loads(state.read_text()), {'cursor':iso(SEED + timedelta(days=1))})
+            self.assertEqual(json.loads((root / 'index.json').read_text())['count'], 1)
 
 
 if __name__ == '__main__':

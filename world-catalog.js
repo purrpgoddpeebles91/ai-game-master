@@ -5,6 +5,9 @@ const worldCatalog = (() => {
  const key=s=>[...s].slice(0,2).map(c=>c.codePointAt(0).toString(16)).join('-');
  let manifest, rows=[], limit=0, token=0;
  async function read(path){
+  if(location.protocol==='file:'&&window.AGM_NATIVE===true&&window.AGM_READ_BUNDLED_CATALOG){
+   return window.AGM_READ_BUNDLED_CATALOG(base+path);
+  }
   const response=await fetch(base+path,{credentials:'omit',signal:AbortSignal.timeout(18000)});
   if(!response.ok)throw Error('Catalog not available');
   return response.json();

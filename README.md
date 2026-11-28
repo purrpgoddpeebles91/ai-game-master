@@ -23,3 +23,11 @@ The Actions workflow is configured for minute 17 of each hour and manual dispatc
 Open **World catalog** and type the beginning of a game title, such as `Super Mario`. Filter by a linked platform, swipe through the results, and add picks to the existing on-device tracker. The October 30, 2026 JST Wikidata snapshot supplies 174,950 named metadata records, associated with 664 distinct platform identifiers across the records that have platform data. The same scheduled job now also adds or updates World Catalog records from Wikidata edits, without dropping existing QIDs. It backfills bounded windows, starting on the original snapshot query date. The app displays the last edit window that changed the index. **New listings** still refreshes separately. Neither catalog is a complete list of games or platforms. See [catalog credits and rebuild instructions](CATALOG-NOTICE.md).
 
 Run the browser smoke test with Playwright 1.51 and its Chromium installed: `python3 .github/catalog-tests/world_browser_smoke.py`. For a live check, pass the site URL with a trailing slash.
+
+## Cartridge Club across the app (v49)
+
+On phones, Feed, World Catalog, Arcade and Backlog are on the bottom dock. Sections opens the complete index; all legacy routes remain available. The same magazine typography, accent palette and section styling carry through the desktop layout. The swipe decks remain on the Feed and World Catalog; the arcade and specialist tools retain their own controls.
+
+New listings includes more publisher-tagged browser games, including Bitsy, GB Studio, MicroStudio, PuzzleScript, Twine, LowRes NX, Pixel Vision 8 and Pyxel. Tags do not guarantee where a game will run, and the catalog retains its existing source limits.
+
+The refresh uses larger bounded batches to work through the historical Wikidata gap, splitting dense windows and keeping metadata from completed contiguous windows. It does not advance past a failed window. Run the downloadable website locally from its extracted directory with `python3 -m http.server 8000`, then open `http://localhost:8000/#world`.
