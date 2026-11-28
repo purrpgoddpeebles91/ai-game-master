@@ -17,3 +17,9 @@ Arcade sound is off until enabled in the Sound & touch settings. Each machine ha
 `catalog/index.json` and the JSON shards under `catalog/` are the accumulated index. Refresh reads only selected public feeds/galleries and release endpoints. It merges on source record ID, including URL-based de-duplication for overlapping itch.io tags, without evicting older rows. This does not establish cross-provider game identity. The classic index is a pinned import, not rebuilt hourly. No user records, files, game binaries, screenshots or feed descriptions enter this workflow.
 
 The Actions workflow is configured for minute 17 of each hour and manual dispatch. GitHub can delay or drop scheduled runs and disables inactive public schedules after 60 days. Sources may rate-limit or change their feeds. GitHub Pages has a 1 GB published-site limit and a soft bandwidth limit of 100 GB/month. The browser loads the refresh shards for filtering; much larger indexes will need server-side or separately sharded search and independently licensed datasets.
+
+### World Catalog (v47)
+
+Open **World catalog** and type the beginning of a game title, such as `Super Mario`. Filter by a linked platform, swipe through the results, and add picks to the existing on-device tracker. The October 30, 2026 JST Wikidata snapshot supplies 174,950 named metadata records, associated with 664 distinct platform identifiers across the records that have platform data. This is a separate, dated index rather than a complete list of releases. The existing scheduled job still refreshes selected feeds for **New listings**; it does not replace the Wikidata snapshot. See [catalog credits and rebuild instructions](CATALOG-NOTICE.md).
+
+Run the browser smoke test with Playwright 1.51 and its Chromium installed: `python3 .github/catalog-tests/world_browser_smoke.py`. For a live check, pass the site URL with a trailing slash.

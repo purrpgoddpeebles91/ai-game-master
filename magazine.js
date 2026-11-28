@@ -71,5 +71,5 @@ const magazine = (() => {
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||route()[0]!=='magazine')return;if(b.dataset.issueMode){view.mode=b.dataset.issueMode;view.query='';view.platform='';view.limit=18;show();$(`[data-issue-mode="${view.mode}"]`).focus();}if(b.id==='issueMore'){view.limit+=18;cards({keep:true});}if(b.id==='issueNext')step(1);if(b.id==='issuePrev')step(-1);if(b.id==='issueRefresh')void update();});
  document.addEventListener('input',e=>{if(e.target.id==='issueQuery'){view.query=e.target.value.trim();view.limit=18;cards();}});
  document.addEventListener('change',e=>{const el=e.target;if(el.id==='issuePlatform'){view.platform=el.value;view.limit=18;cards();return;}if(!el.dataset.issueTrack)return;const id=el.dataset.issueTrack;const entry=byId.get(id)||find(id)||shelf[id];if(!entry)return;if(!el.value){if(Object.hasOwn(shelf,id))delete shelf[id];}else if(Object.hasOwn(playStates,el.value)){shelf[id]={...entry,playStatus:el.value};}save('shelf',shelf);access();toast(el.value?`Moved to ${playStates[el.value]}`:'Removed from play tracker');if(view.mode==='tracked'&&!el.value)cards();});
- return {show,cards,lookup:id=>byId.get(id)};
+ return {show,cards,lookup:id=>byId.get(id),registerTile:(entry,i)=>{byId.set(entry.id,entry);return tile(entry,i);}};
 })();
