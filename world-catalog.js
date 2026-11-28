@@ -95,8 +95,25 @@ const worldCatalog = (() => {
     item.textContent=label+': '+(Object.hasOwn(status,report.sources[id])?status[report.sources[id]]:'not reported');
     list.append(item);
    }
-   const detail=document.createElement('p');detail.textContent='MAME software metadata is checked against the pinned upstream lists. Other source checks may find no new data, and GitHub may delay or skip scheduled runs.';
-   panel.replaceChildren(header,list,detail);
+   const detail=document.createElement('p');detail.textContent='Selected source feeds and snapshots are checked by a GitHub Actions schedule configured for every two hours (UTC). This is not a whole-web crawl; sources may have different update cycles, and GitHub may delay or skip scheduled runs.';
+   const logDetails=document.createElement('details'),logSummary=document.createElement('summary'),logPanel=document.createElement('div');
+   logSummary.textContent='Recently first-seen listings';logPanel.className='quiet';logPanel.textContent='Loading the bounded source log…';logDetails.append(logSummary,logPanel);
+   panel.replaceChildren(header,list,detail,logDetails);
+   try{
+    const logResponse=await fetch('catalog/discovery-log.json',{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(8000)});
+    if(!logResponse.ok)throw Error();
+    const log=await logResponse.json(),entries=Array.isArray(log.entries)?log.entries.slice(-20).reverse():[];
+    const note=document.createElement('p');note.textContent='Titles and source links only, from selected public feeds/APIs; no media or full text are copied. This bounded log is not a complete catalog of new releases.';
+    const recent=document.createElement('ul');
+    for(const entry of entries){
+     if(!entry||typeof entry.title!=='string'||typeof entry.url!=='string'||typeof entry.firstSeen!=='string')continue;
+     let href;try{href=new URL(entry.url,location.href)}catch{continue}if(href.protocol!=='https:')continue;
+     const item=document.createElement('li'),anchor=document.createElement('a');anchor.href=href.href;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=entry.title;
+     item.append(anchor,document.createTextNode(` — ${entry.platform||'Platform not listed'} · ${entry.provider||'source'} · added ${entry.firstSeen.slice(0,10)}`));recent.append(item);
+    }
+    logPanel.replaceChildren(note,recent);
+    if(!entries.length)logPanel.append(document.createTextNode('No new eligible listings have been logged yet.'));
+   }catch{logPanel.textContent='The source log is not available yet; the last successful catalog snapshot remains searchable.';}
   }catch{panel.textContent='A refresh report isn’t available right now. You can still search the catalog.';}
  }
  function show(panel){

@@ -118,3 +118,12 @@ button.coverageCard.selected{background:linear-gradient(145deg,color-mix(in srgb
  .relatedShelf .tileBody{padding:11px}
 }
 @media(max-width:360px){.top .brand{font-size:.72rem}.top .brand img{width:32px;height:32px}.installHelp>button{max-width:110px;white-space:normal;line-height:1.1}.pwa-actions{gap:4px}}
+
+/* v63: surface the bounded, source-linked arrival log without implying full coverage. */
+#worldRefreshReport details{margin-top:14px;padding:12px 14px;border:1px solid #3b5067;border-radius:12px;background:linear-gradient(135deg,#111b2a,#18263a)}
+#worldRefreshReport details>summary{cursor:pointer;color:#d6fd7c;font-weight:800;min-height:40px;display:flex;align-items:center}
+#worldRefreshReport details p{max-width:78ch;line-height:1.5}
+#worldRefreshReport details ul{display:grid;gap:7px;padding-left:1.25rem}
+#worldRefreshReport details li{line-height:1.45;overflow-wrap:anywhere}
+#worldRefreshReport details a{color:#9de9df;text-decoration-thickness:1px;text-underline-offset:3px}
+@media(max-width:575px){#worldRefreshReport details{padding:10px}#worldRefreshReport details li{font-size:.9rem}}

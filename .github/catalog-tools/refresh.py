@@ -1,6 +1,6 @@
 """Collect public metadata from bounded upstream views; merge by stable source identity."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timezone
+from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from urllib.parse import urlsplit,urlunsplit,urljoin
@@ -10,6 +10,8 @@ from pathlib import Path
 import hashlib,json,os,re,sys
 SITE=Path(__file__).resolve().parents[2]
 ARCHIVE=SITE/'catalog'; DATA='window.AGM_CATALOG_CHUNKS.push('; MANIFEST='window.AGM_CATALOG_FILES='
+LOG_LIMIT=2000
+LOG_POLICY='First-seen listing metadata and source links only; no game files, screenshots, video, full descriptions or reviews are mirrored. Upstream rights and media terms remain with each source.'
 FEEDS=[('Browser / itch.io','itch.io','https://itch.io/games/newest/platform-web.xml'),('PICO-8','itch.io','https://itch.io/games/newest/free/platform-web/tag-pico-8.xml'),('TIC-80','itch.io','https://itch.io/games/newest/free/platform-web/tag-tic-80.xml'),('WASM-4','itch.io','https://itch.io/games/newest/tag-wasm-4.xml'),('PC / Steam','Steam','https://store.steampowered.com/feeds/newreleases.xml')]
 # Publisher-provided RSS browse feeds: tags are source labels, not verified platform compatibility.
 FEEDS += [(label, 'itch.io', f'https://itch.io/games/newest/platform-web/tag-{tag}.xml')
@@ -81,7 +83,13 @@ def main():
   if re.fullmatch(r'[0-9a-f]\.json',f.name):
    old.update((r[0],r) for r in json.loads(f.read_text()))
  jobs=[(f[2],rss,(f,)) for f in FEEDS]+[('WASM-4 gallery',carts,('https://wasm4.org/play/','WASM-4 Gallery',r'/play/[a-zA-Z0-9-]+/?')),('TIC-80 recent',carts,('https://tic80.com/play/games/recent','TIC-80 Gallery',r'/dev/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/?'))]+[(repo,emulator,(repo,name)) for repo,name in EMUS.items()]
- errors=0
+ log_path=ARCHIVE/'discovery-log.json'
+ if log_path.exists():
+  log=json.loads(log_path.read_text())
+  if log.get('schemaVersion')!=1 or not isinstance(log.get('entries'),list):raise ValueError('Discovery log schema is invalid; inspect it before refresh')
+ else: log={'schemaVersion':1,'policy':LOG_POLICY,'entries':[]}
+ logged={e.get('id') for e in log['entries'] if isinstance(e,dict) and isinstance(e.get('id'),str)}
+ additions=[];errors=0
  with ThreadPoolExecutor(max_workers=5) as pool:
   for (name,_,_),future in zip(jobs,[pool.submit(fn,*a) for _,fn,a in jobs]):
    try:
@@ -90,6 +98,9 @@ def main():
     for r in batch:
      prev=old.get(r[0]);
      if prev and prev[3]=='itch.io' and prev[2]!='Browser / itch.io' and r[2] in ('Browser / itch.io', 'Fantasy console (tag)'):continue
+     if r[0] not in old and r[0] not in logged:
+      additions.append({'id':r[0],'title':r[1],'platform':r[2],'provider':r[3],'url':r[4],'sourceDate':r[5],'firstSeen':datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00','Z')})
+      logged.add(r[0])
      old[r[0]]=r
     print(f'{name}: {len(batch)} valid records seen')
    except Exception as e: errors+=1;print(f'{name}: {type(e).__name__}: {e}',file=sys.stderr)
@@ -98,8 +109,12 @@ def main():
  for r in old.values():groups.setdefault(bucket(r),[]).append(r)
  for k,rows in groups.items():write(ARCHIVE/(k+'.json'),'',sorted(rows),'')
  write(ARCHIVE/'index.json','',{'count':len(old),'shards':sorted(groups)},'')
+ if additions:
+  log['policy']=LOG_POLICY
+  log['entries']=(log['entries']+additions)[-LOG_LIMIT:]
+ write(log_path,'',log,'')
  for f in legacy+[ARCHIVE/'index.js']:f.unlink(missing_ok=True)
- print(f'{len(old)} cumulative unique source records; {len(jobs)-errors}/{len(jobs)} upstream checks returned records')
+ print(f'{len(old)} cumulative unique source records; {len(jobs)-errors}/{len(jobs)} upstream checks returned records; {len(additions)} first-seen listings logged')
  if os.environ.get('AGM_FEED_REPORT'):
   Path(os.environ['AGM_FEED_REPORT']).write_text('partial\n' if errors else 'checked\n')
 if __name__=='__main__':main()

@@ -13,10 +13,15 @@ with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
     if len(sys.argv)==1:
         c.route('**/catalog/refresh-status.json',lambda route:route.fulfill(json={'lastRun':'2026-11-28T18:00:00Z','trigger':'workflow_dispatch','lastAutomaticRun':'2026-11-28T17:00:00Z','sources':{'feeds':'partial','wikidata':'checked','fantasy':'checked','java':'retained','fiction':'checked','opengamedb':'checked'}}))
+        c.route('**/catalog/discovery-log.json',lambda route:route.fulfill(json={'schemaVersion':1,'policy':'Metadata only','entries':[{'id':'test','title':'Example Cart','platform':'PICO-8','provider':'itch.io','url':'https://game.itch.io/example','sourceDate':'2026-11-28','firstSeen':'2026-11-28T18:00:00Z'}]}))
     page=c.new_page()
     page.goto(url+'#world/all',wait_until='domcontentloaded')
-    page.locator('#worldRefresh summary').click()
+    page.locator('#worldRefresh > summary').click()
     report=page.locator('#worldRefreshReport'); expect(report).to_contain_text('Last available report:')
+    expect(report).to_contain_text('every two hours (UTC)')
+    page.locator('#worldRefreshReport summary').click()
+    expect(report).to_contain_text('Recently first-seen listings')
+    expect(report).to_contain_text('Example Cart')
     if len(sys.argv)==1:
         expect(report).to_contain_text('18:00 UTC (manual)')
         expect(report).to_contain_text('Last recorded automatic run: 2026-11-28 17:00 UTC')

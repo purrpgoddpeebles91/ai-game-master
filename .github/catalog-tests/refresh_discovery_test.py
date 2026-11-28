@@ -1,0 +1,60 @@
+"""Ensure recurring source scans de-duplicate new metadata and preserve a bounded log."""
+import contextlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'catalog-tools'))
+import refresh
+
+
+class DiscoveryLog(unittest.TestCase):
+    def test_first_seen_rows_are_logged_once(self):
+        original = (refresh.ARCHIVE, refresh.FEEDS, refresh.EMUS, refresh.rss, refresh.carts)
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                refresh.ARCHIVE = Path(tmp) / 'catalog'
+                refresh.FEEDS = [('feed one', 'itch.io', 'https://itch.io/games/newest.xml'),
+                                 ('feed two', 'itch.io', 'https://itch.io/games/tag-pico-8.xml')]
+                refresh.EMUS = {}
+                records = [refresh.row('New Cart', 'PICO-8', 'itch.io', 'https://game.itch.io/new-cart', '2026-11-28'),
+                           refresh.row('New Emulator', 'Emulators', 'GitHub Releases', 'https://github.com/test/emu/releases/tag/v1', '2026-11-28')]
+                refresh.rss = lambda _spec: records
+                refresh.carts = lambda *_args: []  # Other bounded galleries can be unavailable; successful feeds still commit.
+                def run():
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                        refresh.main()
+                run()
+                path = refresh.ARCHIVE / 'discovery-log.json'
+                log = json.loads(path.read_text())
+                self.assertEqual(log['schemaVersion'], 1)
+                self.assertEqual({e['id'] for e in log['entries']}, {records[0][0], records[1][0]})
+                self.assertTrue(all(e['firstSeen'].endswith('Z') for e in log['entries']))
+                run()
+                self.assertEqual(len(json.loads(path.read_text())['entries']), 2)
+                records.append(refresh.row('New Second Cart', 'TIC-80', 'itch.io', 'https://other.itch.io/cart', '2026-11-28'))
+                run()
+                log = json.loads(path.read_text())
+                self.assertEqual(len(log['entries']), 3)
+                self.assertEqual(log['entries'][-1]['title'], 'New Second Cart')
+                self.assertEqual(json.loads((refresh.ARCHIVE / 'index.json').read_text())['count'], 3)
+                log['entries'] = [{'id': f'old-{i}', 'title': 'Old', 'platform': '', 'provider': '', 'url': 'https://example.org', 'sourceDate': '', 'firstSeen': '2026-01-01T00:00:00Z'} for i in range(2000)]
+                path.write_text(json.dumps(log))
+                records.append(refresh.row('Newest Cart', 'PICO-8', 'itch.io', 'https://new.itch.io/cart', '2026-11-28'))
+                run()
+                capped = json.loads(path.read_text())['entries']
+                self.assertEqual(len(capped), 2000)
+                self.assertEqual(capped[-1]['id'], records[-1][0])
+        finally:
+            refresh.ARCHIVE, refresh.FEEDS, refresh.EMUS, refresh.rss, refresh.carts = original
+
+    def test_schedule_is_two_hourly_utc(self):
+        text = Path(__file__).resolve().parents[1].joinpath('workflows/catalog-pages.yml').read_text()
+        self.assertIn("cron: '17 */2 * * *'", text)
+
+
+if __name__ == '__main__':
+    unittest.main()
