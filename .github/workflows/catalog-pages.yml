@@ -26,6 +26,8 @@ jobs:
         run: python3 .github/catalog-tests/world_refresh_test.py
       - name: Check IFDB snapshot updates
         run: python3 .github/catalog-tests/ifdb_refresh_test.py
+      - name: Check refresh reporting
+        run: python3 .github/catalog-tests/refresh_status_test.py
       - name: Refresh the catalogs and retain prior records
         id: change
         env:
@@ -33,30 +35,46 @@ jobs:
           AGM_GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" != push ]; then
+            feeds=checked wikidata=checked fantasy=checked java=checked fiction=checked
+            export AGM_FEED_REPORT="$RUNNER_TEMP/agm-feed-status.txt"
+            export AGM_WORLD_REPORT="$RUNNER_TEMP/agm-world-status.txt"
+            rm -f "$AGM_FEED_REPORT" "$AGM_WORLD_REPORT"
             if ! python3 .github/catalog-tools/refresh.py; then
+              feeds=retained
               echo '::warning::Selected feed refresh did not finish; prior feed catalog retained.'
               git restore -- catalog/*.json
             fi
             if ! python3 .github/catalog-tools/refresh_world.py; then
+              wikidata=retained
               echo '::warning::Wikidata refresh did not finish; prior World Catalog and cursor retained.'
               git restore -- catalog/world-2026-10-30 .github/catalog-tools/world-state.json
               git clean -fd -- catalog/world-2026-10-30
             fi
             if ! python3 .github/catalog-tools/refresh_fantasy.py; then
+              fantasy=retained
               echo '::warning::Fantasy Console Database refresh did not finish; prior listings retained.'
               git restore -- catalog/fcdb
               git clean -fd -- catalog/fcdb
             fi
             if ! python3 .github/catalog-tools/refresh_j2me.py; then
+              java=retained
               echo '::warning::Libretro J2ME refresh did not finish; prior listings retained.'
               git restore -- catalog/libretro-j2me
               git clean -fd -- catalog/libretro-j2me
             fi
             if ! python3 .github/catalog-tools/refresh_ifdb.py; then
+              fiction=retained
               echo '::warning::IFDB export check did not finish; prior index retained.'
               git restore -- catalog/ifdb-2026-09-01
               git clean -fd -- catalog/ifdb-2026-09-01
             fi
+            if [ "$feeds" = checked ] && [ -f "$AGM_FEED_REPORT" ] && grep -qx partial "$AGM_FEED_REPORT"; then
+              feeds=partial
+            fi
+            if [ "$wikidata" = checked ] && [ -f "$AGM_WORLD_REPORT" ] && grep -qx partial "$AGM_WORLD_REPORT"; then
+              wikidata=partial
+            fi
+            python3 .github/catalog-tools/refresh_status.py "$EVENT" "feeds=$feeds" "wikidata=$wikidata" "fantasy=$fantasy" "java=$java" "fiction=$fiction"
           fi
           git add -A -- catalog .github/catalog-tools/world-state.json
           if ! git diff --cached --quiet -- catalog; then

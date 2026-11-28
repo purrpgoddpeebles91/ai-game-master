@@ -100,4 +100,6 @@ def main():
  write(ARCHIVE/'index.json','',{'count':len(old),'shards':sorted(groups)},'')
  for f in legacy+[ARCHIVE/'index.js']:f.unlink(missing_ok=True)
  print(f'{len(old)} cumulative unique source records; {len(jobs)-errors}/{len(jobs)} upstream checks returned records')
+ if os.environ.get('AGM_FEED_REPORT'):
+  Path(os.environ['AGM_FEED_REPORT']).write_text('partial\n' if errors else 'checked\n')
 if __name__=='__main__':main()

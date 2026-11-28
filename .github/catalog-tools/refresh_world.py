@@ -1,5 +1,6 @@
 """Bounded Wikidata Query Service v2 upserts for the World Catalog."""
 import json
+import os
 import re
 import sys
 import time
@@ -183,6 +184,8 @@ def refresh(root, state, now, query):
         write(index, meta)
     # All source requests and data validation have succeeded. Cursor and catalog commit together.
     write(state, {'cursor': iso(end)})
+    if end < cutoff and os.environ.get('AGM_WORLD_REPORT'):
+        Path(os.environ['AGM_WORLD_REPORT']).write_text('partial\n')
     print(f'Wikidata edits queried: {iso(start)} to {iso(end)} (exclusive); '
           f'{len(records)} matched items, {inserted} new IDs, {updated} metadata revisions, {len(originals)} total')
 
