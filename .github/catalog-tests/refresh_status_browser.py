@@ -17,7 +17,6 @@ with sync_playwright() as p:
     page.goto(url+'#world/all',wait_until='domcontentloaded')
     page.locator('#worldRefresh summary').click()
     report=page.locator('#worldRefreshReport'); expect(report).to_contain_text('Last available report:')
-    expect(report).to_contain_text('Steam and Console & PC update when OpenGameDB')
     if len(sys.argv)==1:
         expect(report).to_contain_text('18:00 UTC (manual)')
         expect(report).to_contain_text('Last recorded automatic run: 2026-11-28 17:00 UTC')

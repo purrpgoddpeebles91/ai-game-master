@@ -90,3 +90,31 @@ button.coverageCard.selected{background:linear-gradient(145deg,color-mix(in srgb
 /* Personal collection shelves */
 .collectionCreate{display:flex;align-items:end;gap:12px;padding:15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#1a2a3d,#141d2b)}.collectionCreate label{display:grid;gap:8px;flex:1;min-width:180px}.collectionCreate input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#101a29;color:var(--ink)}.collectionRoom{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.collectionCard{display:grid;grid-template-columns:82px 1fr;gap:13px;align-items:center;min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1d2c41,#121b2a);transition:transform .18s,border-color .18s}.collectionCard:hover{transform:translateY(-2px);border-color:#6ce1d2}.collectionCover{height:86px;position:relative;overflow:hidden;display:grid;place-items:center;border-radius:9px;background:repeating-linear-gradient(135deg,#243853 0 8px,#1b2b42 8px 16px)}.collectionCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.collectionCover span{position:relative;z-index:1;color:#fff;font:800 1.45rem ui-monospace,monospace;text-shadow:0 2px 8px #000}.collectionCard h2{font-size:1.04rem;letter-spacing:-.02em;overflow-wrap:anywhere;margin:3px 0}.collectionCard p:last-child{font-size:.78rem}.collectionHero{padding:clamp(18px,4vw,36px);border:1px solid #365069;border-radius:18px;background:radial-gradient(ellipse at 85% 0,#305050 0,transparent 55%),linear-gradient(145deg,#192b40,#111b29)}.collectionHero h2{margin:8px 0}.collectionItems{align-items:start}.collectionItems>.tile{grid-row:span 1}.collectionRemove{grid-column:1/-1;margin-top:-9px;margin-bottom:8px}.relatedShelf{margin:20px 0;padding:16px;border:1px solid #35465a;border-radius:14px;background:#111a28}.relatedShelf .heading{margin:2px 0 8px}.relatedShelf .heading h3{font-size:1.15rem}.collectionPick select{width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;background:#101a29;color:var(--ink);padding:6px 8px;font-size:.82rem}.collectionNav{align-items:center}.collectionItems .tile{height:100%}@media(max-width:575px){.collectionCreate{align-items:stretch;flex-direction:column}.collectionCreate button{width:100%}.collectionRoom{grid-template-columns:1fr}.collectionCard{grid-template-columns:68px 1fr}.collectionCover{height:72px}.relatedShelf{padding:11px}.relatedShelf .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}}
 .collectionItem{min-width:0;display:flex;flex-direction:column;gap:7px}.collectionItem .tile{flex:1}.collectionItem .collectionRemove{justify-self:start;align-self:start}
+
+/* v62 quality pass: safer touch targets, edge-to-edge scrolling and a more tangible shelf room. */
+@supports(padding:env(safe-area-inset-top)){
+  .top{padding-top:calc(9px + env(safe-area-inset-top));}
+  main{padding-bottom:calc(50px + env(safe-area-inset-bottom));}
+  footer{padding-bottom:calc(27px + env(safe-area-inset-bottom));}
+}
+.top nav{-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scroll-snap-type:x proximity}
+.top nav a{scroll-snap-align:start;min-height:42px;display:inline-flex;align-items:center}
+.collectionRoom{align-items:stretch}
+.collectionCard{position:relative;isolation:isolate;background:radial-gradient(ellipse at 8% 0,color-mix(in srgb,var(--room) 17%,transparent),transparent 70%),linear-gradient(145deg,#1d2c41,#121b2a);box-shadow:0 8px 22px #0306104d}
+.collectionCover{border:1px solid color-mix(in srgb,var(--room) 30%,#32425a);background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--room) 35%,#25344b),#121a29 75%)}
+.collectionCard .button{min-height:44px}
+.collectionHero{position:relative;overflow:hidden;box-shadow:0 12px 30px #03061055}
+.collectionHero:after{content:'▤';position:absolute;right:clamp(14px,5vw,42px);top:50%;transform:translateY(-53%) rotate(-8deg);font:900 clamp(4rem,14vw,8rem)/1 ui-monospace,monospace;color:#78e1d422;pointer-events:none}
+.collectionItems .tile{box-shadow:0 8px 22px #03061040}
+.collectionRemove{min-height:44px}
+@media(max-width:575px){
+ .top{gap:7px}
+ .top nav{padding:2px 0 4px;scroll-padding-inline:10px}
+ .top nav a{padding:.55rem .67rem}
+ .collectionRoom{gap:10px}
+ .collectionCard{grid-template-columns:64px minmax(0,1fr);gap:11px;padding:10px}
+ .collectionCard h2{font-size:1rem}
+ .collectionHero{min-height:132px}
+ .relatedShelf .tileBody{padding:11px}
+}
+@media(max-width:360px){.top .brand{font-size:.72rem}.top .brand img{width:32px;height:32px}.installHelp>button{max-width:110px;white-space:normal;line-height:1.1}.pwa-actions{gap:4px}}

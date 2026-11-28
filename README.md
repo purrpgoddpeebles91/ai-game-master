@@ -68,3 +68,8 @@ The public MAME shelf now searches 142,475 software records across 811 lists at 
 ## Personal collections and related picks (v61)
 
 Open **Sections → Collections** or use the Backlog’s Collections button to create shelves from saved catalog entries. A listing’s detail card now shows a small set of related records only when available loaded catalog metadata shares tags, category or source. These are local organization and metadata-based discovery hints—not a web crawl, compatibility check, complete game record, or media/review mirror. Collection assignments and names stay in this browser and can be managed separately from play status.
+
+
+## v62 quality pass
+
+The local-first collection room uses responsive shelves and source-aware detail pages. The updated cabinet icon and navigation styling are tuned for compact touch screens, with safe-area spacing. Collection records remain in browser storage; the catalog still contains selected source snapshots rather than every game on the web.
