@@ -26,3 +26,54 @@ body .top .club-section-grid a{min-height:40px;display:flex;align-items:center;g
 
 /* Long platform labels must not widen the phone viewport. */
 #worldSearch :is(select,input){min-width:0;max-width:100%}
+
+/* Arcade machines: selectable cabinet palette and screen treatment. */
+#app .arena{border-color:color-mix(in srgb,var(--skin-accent,var(--accent)) 42%,var(--line));background:radial-gradient(ellipse at 76% 45%,color-mix(in srgb,var(--skin-accent,var(--accent)) 20%,#19221d),#121713 67%)}
+#app .machine{filter:drop-shadow(0 18px 16px #0008)}
+#app .conceptCabinet{width:min(100%,340px);min-height:320px;padding:1rem;border:5px solid color-mix(in srgb,var(--skin-accent,var(--accent)) 72%,#d9d6c7);border-radius:1.5rem .8rem 1rem .8rem;background:linear-gradient(145deg,color-mix(in srgb,var(--skin-shell,#211b16) 70%,#66706b),var(--skin-shell,#211b16) 56%,#080b0a);box-shadow:inset 0 0 0 2px #ffffff28,0 0 0 2px #060808,0 0 34px color-mix(in srgb,var(--skin-accent,var(--accent)) 29%,transparent)}
+#app .conceptCabinet .marquee{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.35rem;margin-bottom:.75rem;padding:.3rem;border:1px solid color-mix(in srgb,var(--skin-accent,var(--accent)) 65%,#555);background:#080b0add;color:var(--skin-accent,var(--accent));font:900 .76rem/1.1 ui-monospace,monospace;letter-spacing:.08em;text-align:center;text-shadow:0 0 12px var(--skin-accent,var(--accent))}
+#app .conceptCabinet .marquee i{width:.42rem;height:.42rem;flex:0 0 auto;border-radius:50%;background:var(--skin-accent,var(--accent));box-shadow:0 0 9px var(--skin-accent,var(--accent))}
+#app .conceptCabinet .cabinetCore{display:grid;place-items:center;padding:.65rem;border:1px solid #ffffff25;border-radius:.7rem;background:linear-gradient(130deg,#ffffff0a,#0008)}
+#app .conceptCabinet .conceptScreen{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:188px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45rem;padding:1rem;border:8px solid #111512;border-radius:1.8rem .8rem 1rem .8rem;background:radial-gradient(ellipse at 48% 40%,var(--skin-screen,#d3ffc4),color-mix(in srgb,var(--skin-screen,#d3ffc4) 58%,#19221e));color:#111812;box-shadow:inset 0 0 0 2px #ffffff4a,inset 0 0 32px #0006,0 0 0 2px var(--skin-accent,var(--accent));text-align:center;text-shadow:0 1px #fff8}
+#app .conceptCabinet .conceptScreen:after{content:"";position:absolute;z-index:-1;inset:0;opacity:.24;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#07100c 3px 4px)}
+#app .conceptCabinet .conceptScreen .conceptGlyph{font:900 clamp(2rem,7vw,3rem)/1 Georgia,serif;color:color-mix(in srgb,var(--skin-accent,var(--accent)) 75%,#131817);text-shadow:0 2px #fff9,0 0 15px var(--skin-accent,var(--accent))}
+#app .conceptCabinet .conceptScreen strong{font:900 clamp(1rem,3.5vw,1.35rem)/1.1 system-ui,sans-serif;letter-spacing:-.035em}
+#app .conceptCabinet .conceptScreen small{font:800 .62rem/1.2 ui-monospace,monospace;letter-spacing:.11em}
+#app .conceptCabinet .conceptControls{display:flex;justify-content:center;gap:.6rem;margin-top:.8rem}
+#app .conceptCabinet .conceptControls i{width:1rem;height:1rem;border-radius:50%;background:var(--skin-accent,var(--accent));box-shadow:inset 0 2px 3px #fff9,0 3px 0 #0009,0 0 8px color-mix(in srgb,var(--skin-accent,var(--accent)) 60%,transparent)}
+#app .conceptCabinet .cabinetFooter{display:flex;justify-content:space-between;gap:.4rem;margin-top:.65rem;color:#c9d0c5;font:700 .55rem/1.2 ui-monospace,monospace;letter-spacing:.05em}
+#app .conceptCabinet .cabinetState{color:var(--skin-accent,var(--accent))}
+#app .conceptCabinet[data-concept="bonus"] .conceptScreen{border-radius:50%;max-width:190px;min-height:190px}
+#app .conceptCabinet[data-concept="cassette"] .conceptScreen{border-radius:.3rem;clip-path:polygon(0 0,100% 0,100% 89%,87% 100%,0 100%)}
+#app .conceptCabinet[data-concept="jukebox"] .conceptScreen{border-radius:2rem 2rem .45rem .45rem}
+#app .conceptCabinet[data-concept="portal"] .conceptScreen{border-radius:50% 50% .7rem .7rem}
+#app .conceptCabinet[data-concept="gallery"] .conceptScreen{background:repeating-linear-gradient(135deg,var(--skin-screen,#d3ffc4) 0 12px,color-mix(in srgb,var(--skin-screen,#d3ffc4) 70%,var(--skin-accent,var(--accent))) 12px 24px)}
+#app .conceptCabinet[data-concept="repair"] .conceptScreen{border-radius:.35rem;border-width:10px}
+#app .conceptCabinet[data-concept="browser"] .conceptScreen{border-radius:.55rem;border-top-width:18px}
+#app .machine[data-skin^="pixel-"] .conceptScreen,#app .machine[data-skin^="crt-"] .conceptScreen{image-rendering:pixelated}
+#app .machine[data-skin^="glass-"] .conceptScreen{backdrop-filter:blur(3px);box-shadow:inset 0 0 26px #ffffff48,inset 0 0 35px #0006,0 0 0 2px var(--skin-accent,var(--accent))}
+#app .machine[data-skin^="metal-"] .conceptCabinet,#app .machine[data-skin^="metal-"] .cabinet{border-radius:.55rem;background:linear-gradient(130deg,#ffffff22,var(--skin-shell,#222) 28%,#ffffff12 48%,var(--skin-shell,#222) 75%)}
+#app .machine[data-skin^="wood-"] .conceptCabinet,#app .machine[data-skin^="wood-"] .cabinet{background:repeating-linear-gradient(8deg,#ffffff0a 0 3px,transparent 3px 12px),linear-gradient(140deg,var(--skin-shell,#222),#080b09)}
+#app .machine[data-skin^="paper-"] .conceptScreen{border-radius:.2rem;box-shadow:inset 0 0 0 1px #101510,5px 5px 0 #0008}
+#app .skinControl{display:flex;flex-direction:column;gap:.35rem;max-width:100%;color:var(--muted);font-size:.82rem;font-weight:700}
+#app .skinControl select{width:min(100%,21rem);max-width:100%;min-height:42px;padding:.55rem .7rem;border:1px solid var(--skin-accent,var(--line));border-radius:.45rem;background:#151a16;color:var(--ink)}
+#app .soundToggle{display:inline-flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.8rem}
+#app .soundToggle input{width:1rem;height:1rem;accent-color:var(--skin-accent,var(--accent))}
+#app .machineReveal{animation:machineReveal .55s cubic-bezier(.2,.9,.25,1) both}
+@keyframes machineReveal{from{transform:translateY(10px) scale(.92);opacity:.35;filter:brightness(.7)}to{transform:translateY(0) scale(1);opacity:1;filter:brightness(1)}}
+#app .arcadeNav{max-height:11.5rem;overflow:auto;overscroll-behavior:contain;padding:.25rem;align-items:flex-start}
+#app .arcadeNav a{flex:0 0 auto}
+@media(max-width:575px){#app .machineLinks{grid-template-columns:1fr 1fr}#app .conceptCabinet{width:min(100%,300px);min-height:290px}#app .conceptCabinet .conceptScreen{min-height:155px}#app .conceptCabinet[data-concept="bonus"] .conceptScreen{min-height:165px}}
+
+#app .machine[data-skin] .cabinet{border-color:color-mix(in srgb,var(--skin-accent,var(--accent)) 70%,#f4f4e5);background:linear-gradient(145deg,#ffffff15,var(--skin-shell,#211b16) 58%,#080b0a);box-shadow:inset 0 0 0 2px #ffffff24,0 0 0 2px #070908,0 0 32px color-mix(in srgb,var(--skin-accent,var(--accent)) 25%,transparent)}
+#app .machine[data-skin] .marquee{color:var(--skin-accent,var(--accent));border-color:color-mix(in srgb,var(--skin-accent,var(--accent)) 65%,#555);text-shadow:0 0 10px var(--skin-accent,var(--accent))}
+#app .machine[data-skin] .marquee i{background:var(--skin-accent,var(--accent));box-shadow:0 0 8px var(--skin-accent,var(--accent))}
+#app .machine[data-skin] .wheel{border-color:var(--skin-accent,var(--accent));box-shadow:0 0 0 8px var(--skin-shell,#222),0 0 48px color-mix(in srgb,var(--skin-accent,var(--accent)) 48%,transparent)}
+#app .machine[data-skin] .wheel:after{border-color:var(--skin-accent,var(--accent))}
+#app .machine[data-skin] .pointer{background:var(--skin-accent,var(--accent))}
+#app .machine[data-skin] .gacha{background:linear-gradient(145deg,var(--skin-accent,var(--accent)),var(--skin-shell,#222));border-color:color-mix(in srgb,var(--skin-accent,var(--accent)) 70%,#fff)}
+#app .machine[data-skin] .knob{background:var(--skin-accent,var(--accent));color:#111}
+#app .machine[data-skin] .pegboard{border-color:var(--skin-accent,var(--accent));box-shadow:0 0 36px color-mix(in srgb,var(--skin-accent,var(--accent)) 35%,transparent)}
+#app .machine[data-skin] .peg,#app .machine[data-skin] .chip{background:var(--skin-accent,var(--accent))}
+#app .machine[data-skin] .pegslots{color:var(--skin-screen,#fff)}
+#app .machine[data-skin^="pixel-"] .conceptScreen,#app .machine[data-skin^="crt-"] .conceptScreen{background:repeating-linear-gradient(0deg,transparent 0 3px,#07100c33 3px 4px),radial-gradient(ellipse at 48% 40%,var(--skin-screen,#d3ffc4),color-mix(in srgb,var(--skin-screen,#d3ffc4) 58%,#19221e))}
