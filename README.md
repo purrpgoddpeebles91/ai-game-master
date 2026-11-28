@@ -84,3 +84,8 @@ The local-first collection room uses responsive shelves and source-aware detail 
 ## v64: portable collection shelves
 
 The Backlog now exports a single versioned backup containing saved listings, play statuses, collection names, and each shelf’s item links. Restore merges into this browser instead of replacing your existing library. Listings already present in the loaded catalog keep their source metadata; unmatched records restore as personal imports. Backups contain only your locally saved listing metadata and HTTPS source links—not game files, external media, or reviews.
+
+
+## v65: gaming magazines and comics metadata
+
+The Feed’s **Print & comics** filter adds a curated 22-record starter index of gaming magazines, comics and manga, including Nintendo Power, Famitsu, PC Gamer, Nintendo Comics System and Sonic the Hedgehog comic books. Titles and brief descriptions come from Wikidata’s CC0 structured data and link to each entity record. The two-hour workflow checks those selected entity records alongside other configured sources; the index does not contain issue scans, articles, covers, reviews or other copyrighted media, and it is not a complete catalog. Saved records can be organized in existing shelves; print listings use reading-status labels.

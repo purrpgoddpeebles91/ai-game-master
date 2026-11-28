@@ -43,7 +43,7 @@ jobs:
           AGM_GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" != push ]; then
-            feeds=checked wikidata=checked fantasy=checked java=checked fiction=checked opengamedb=checked mame=checked
+            feeds=checked wikidata=checked fantasy=checked java=checked fiction=checked opengamedb=checked mame=checked publications=checked
             export AGM_FEED_REPORT="$RUNNER_TEMP/agm-feed-status.txt"
             export AGM_WORLD_REPORT="$RUNNER_TEMP/agm-world-status.txt"
             rm -f "$AGM_FEED_REPORT" "$AGM_WORLD_REPORT"
@@ -94,7 +94,11 @@ jobs:
               git restore -- catalog/mame-software
               git clean -fd -- catalog/mame-software
             fi
-            python3 .github/catalog-tools/refresh_status.py "$EVENT" "feeds=$feeds" "wikidata=$wikidata" "fantasy=$fantasy" "java=$java" "fiction=$fiction" "opengamedb=$opengamedb" "mame=$mame"
+            if ! python3 .github/catalog-tools/refresh_publications.py; then
+              publications=retained
+              echo '::warning::Wikidata publication metadata refresh failed; prior publication records retained.'
+            fi
+            python3 .github/catalog-tools/refresh_status.py "$EVENT" "feeds=$feeds" "wikidata=$wikidata" "fantasy=$fantasy" "java=$java" "fiction=$fiction" "opengamedb=$opengamedb" "mame=$mame" "publications=$publications"
           fi
           git add -A -- catalog .github/catalog-tools/world-state.json
           if ! git diff --cached --quiet -- catalog; then

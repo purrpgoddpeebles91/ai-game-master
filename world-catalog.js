@@ -88,14 +88,14 @@ const worldCatalog = (() => {
    if(!date||!['schedule','workflow_dispatch'].includes(report.trigger)||!report.sources)throw Error();
    const header=document.createElement('p');
    header.textContent=`Last available report: ${date} (${report.trigger==='schedule'?'automatic':'manual'}). ${automatic?'Last recorded automatic run: '+automatic+'.':'No automatic run recorded in this report.'}`;
-   const list=document.createElement('ul'), sources={feeds:'Release feeds',wikidata:'Wikidata',fantasy:'Fantasy consoles',java:'Java mobile',fiction:'Interactive fiction',opengamedb:'Steam and Console & PC',mame:'MAME software'};
+   const list=document.createElement('ul'), sources={feeds:'Release feeds',wikidata:'Wikidata',fantasy:'Fantasy consoles',java:'Java mobile',fiction:'Interactive fiction',opengamedb:'Steam and Console & PC',mame:'MAME software',publications:'Gaming publications'};
    const status={checked:'checked for updates',partial:'check incomplete; available updates kept',retained:'check failed; prior data kept'};
    for(const [id,label] of Object.entries(sources)){
     const item=document.createElement('li');
     item.textContent=label+': '+(Object.hasOwn(status,report.sources[id])?status[report.sources[id]]:'not reported');
     list.append(item);
    }
-   const detail=document.createElement('p');detail.textContent='Selected source feeds and snapshots are checked by a GitHub Actions schedule configured for every two hours (UTC). This is not a whole-web crawl; sources may have different update cycles, and GitHub may delay or skip scheduled runs.';
+   const detail=document.createElement('p');detail.textContent='Selected source feeds, snapshots and curated publication metadata are checked by a GitHub Actions schedule configured for every two hours (UTC). This is not a whole-web crawl; sources may have different update cycles, and GitHub may delay or skip scheduled runs.';
    const logDetails=document.createElement('details'),logSummary=document.createElement('summary'),logPanel=document.createElement('div');
    logSummary.textContent='Recently first-seen listings';logPanel.className='quiet';logPanel.textContent='Loading the bounded source log…';logDetails.append(logSummary,logPanel);
    panel.replaceChildren(header,list,detail,logDetails);
