@@ -24,7 +24,7 @@ with sync_playwright() as p:
     breakdown=page.locator('#worldBreakdown')
     expect(breakdown).to_contain_text('Java mobile:')
     assert 'unavailable' not in breakdown.inner_text()
-    for name in ['Wikidata','Interactive fiction','Steam','Fantasy consoles','Java mobile']:
+    for name in ['Wikidata','Interactive fiction','Steam','Fantasy consoles','Java mobile','Console & PC','MAME software']:
         assert name+':' in breakdown.inner_text()
     expect(page.locator('#worldCount')).to_contain_text('source matches')
     deck=page.locator('#worldDeck')
@@ -42,4 +42,4 @@ with sync_playwright() as p:
     assert missing.locator('#worldDeck article').count()>0
     search(missing,'zzzzzyy-impossible'); expect(missing.locator('#worldCount')).to_contain_text('No matches in the sources that loaded')
     assert not errors,errors
-    print('PASS: five-shelf search, source counts, local tracker, offline replay, partial failure, and empty state')
+    print('PASS: cross-shelf search, source counts, local tracker, offline replay, partial failure, and empty state')

@@ -28,6 +28,8 @@ jobs:
         run: python3 .github/catalog-tests/ifdb_refresh_test.py
       - name: Check refresh reporting
         run: python3 .github/catalog-tests/refresh_status_test.py
+      - name: Check MAME snapshot and importer
+        run: python3 .github/catalog-tests/mame_index_test.py
       - name: Check OpenGameDB retention
         run: python3 .github/catalog-tests/opengamedb_refresh_test.py
       - name: Refresh the catalogs and retain prior records

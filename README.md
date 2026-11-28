@@ -57,3 +57,5 @@ In v56, open **World Catalog → All shelves → Catalog update status** to see 
 In v57, **World Catalog → Console & PC** searches title/platform groups across 32 OpenGameDB sources, including arcade, handheld, home console, and PC listings. This shelf also appears in All shelves.
 
 In v58 the scheduled workflow checks the OpenGameDB revision for both Steam and Console & PC, retaining both previous indexes if validation fails. The check is not a scan of Steam itself. The exact source revision is recorded in each shelf’s index.json.
+
+The [MAME software shelf](https://purrpgoddpeebles91.github.io/ai-game-master/#world/mame) searches the pinned CC0 preservation snapshot; choose a software list to narrow the results. The records include software and variants, not just games. They are also found via All shelves.
