@@ -1,10 +1,12 @@
 'use strict';
 const worldCatalog = (() => {
- const base='catalog/world-2026-10-30/';
+ const catalogs={world:'catalog/world-2026-10-30/',fiction:'catalog/ifdb-2026-09-01/'};
  const normal=s=>s.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').trim();
  const key=s=>[...s].slice(0,2).map(c=>c.codePointAt(0).toString(16)).join('-');
- let manifest, rows=[], limit=0, token=0;
- async function read(path){
+ const manifests={};
+ let rows=[], limit=0, token=0;
+ async function read(source,path){
+  const base=catalogs[source];
   if(location.protocol==='file:'&&window.AGM_NATIVE===true&&window.AGM_READ_BUNDLED_CATALOG){
    return window.AGM_READ_BUNDLED_CATALOG(base+path);
   }
@@ -12,11 +14,11 @@ const worldCatalog = (() => {
   if(!response.ok)throw Error('Catalog not available');
   return response.json();
  }
- async function index(){
-  if(manifest)return manifest;
-  const data=await read('index.json');
+ async function index(source){
+  if(manifests[source])return manifests[source];
+  const data=await read(source,'index.json');
   if(!Number.isSafeInteger(data.count)||!Array.isArray(data.keys)||!data.platforms)throw Error('Catalog index not available');
-  return manifest=data;
+  return manifests[source]=data;
  }
  function draw(){
   const deck=$('#worldDeck');if(!deck)return;
@@ -25,17 +27,19 @@ const worldCatalog = (() => {
   $('#worldCount').textContent=rows.length?`${rows.length.toLocaleString()} matches · showing ${deck.childElementCount.toLocaleString()}`:'No matching titles in this catalog.';
   $('#worldMore').hidden=limit>=rows.length;
  }
- async function search(form){
+ async function search(form,source){
+  const fiction=source==='fiction';
   const mark=++token, q=normal(form.elements.titlePrefix.value), platform=form.elements.platform?.value||'';
   const current=()=>mark===token&&$('#worldSearch')===form;
   $('#worldDeck').replaceChildren(); $('#worldMore').hidden=true;
   if(!q){$('#worldCount').textContent='Enter the beginning of a game title.';return;}
   $('#worldCount').textContent='Looking up titles…';
   try{
-   const meta=await index(), prefix=key(q);
-   const shard=meta.keys.includes(prefix)?await read(`titles/${prefix}.json`):[];
+   const meta=await index(source), prefix=key(q);
+   const shard=meta.keys.includes(prefix)?await read(source,`titles/${prefix}.json`):[];
    if(!current())return;
-   rows=shard.filter(([id,title,,platforms])=>/^Q[1-9][0-9]*$/.test(id)&&typeof title==='string'&&Array.isArray(platforms)&&normal(title).startsWith(q)&&(!platform||platforms.includes(platform))).map(([id,title,date,platforms])=>{
+   rows=shard.filter(([id,title,,platforms])=>(fiction?/^[a-z0-9]{1,32}$/:/^Q[1-9][0-9]*$/).test(id)&&typeof title==='string'&&Array.isArray(platforms)&&normal(title).startsWith(q)&&(!platform||platforms.includes(platform))).map(([id,title,date,platforms])=>{
+    if(fiction)return {id:`ifdb-${id}`,title,platform:'Interactive Fiction',provider:'IFDB',url:`https://ifdb.org/viewgame?id=${id}`,published:date,category:'Game metadata',description:'',source:'magazine',tags:['Interactive Fiction','IFDB'],feeds:[]};
     const labels=platforms.map(p=>meta.platforms[p]).filter(Boolean);
     return {id:`wikidata-${id}`,title,platform:labels[0]||'',provider:'Wikidata',url:`https://www.wikidata.org/wiki/${id}`,published:date,category:'Game metadata',description:labels.length>1?labels.join(' · '):'',source:'magazine',tags:['Wikidata',...labels],feeds:[]};
    });
@@ -43,15 +47,17 @@ const worldCatalog = (() => {
    if([...q].length===1)$('#worldCount').textContent+=' Type another character to find longer titles.';
   }catch{if(current())$('#worldCount').textContent='This part of the catalog isn’t available right now. Try again online.';}
  }
- function show(){
+ function show(panel){
+  const fiction=panel==='fiction', source=fiction?'fiction':'world';
   ++token;rows=[];
-  app.innerHTML=`<section class="issue-intro"><div><p class="issue-kicker">CARTRIDGE CLUB / WORLD CATALOG</p><h1>Deep<br><em>Index.</em></h1></div><div><p id="worldSummary" aria-live="polite">Search Wikidata game metadata by the beginning of a title.</p><a class="button ghost small" href="#magazine">Back to the discovery feed</a></div></section><div class="issue-toolbar"><form id="worldSearch" class="row"><input name="titlePrefix" type="search" required maxlength="120" aria-label="Beginning of title" placeholder="Try Super Mario"><select name="platform" aria-label="Platform"><option value="">All linked platforms</option></select><button class="button small" type="submit">Find titles</button></form><p id="worldCount" class="quiet" aria-live="polite">Enter the beginning of a game title.</p></div><div class="issue-deck" id="worldDeck" role="region" tabindex="0" aria-label="Swipe or scroll through catalog results"></div><div class="issue-controls row"><button id="worldMore" class="ghost small" type="button" hidden>Load more</button><a class="button ghost small" href="#backlog">Full play tracker</a></div><p class="issue-credit">Source: <a href="https://www.kaggle.com/datasets/kaitoland/wikidata-video-games-catalog" target="_blank" rel="noopener noreferrer">Wikidata game snapshot</a> and <a href="https://query-next.wikidata.org/" target="_blank" rel="noopener noreferrer">incremental Wikidata updates</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Metadata only. Releases and platforms can be missing. This catalog is separate from New listings and from the Libretro classics; the same game might appear in both.</p>`;
+  app.innerHTML=`<section class="issue-intro"><div><p class="issue-kicker">CARTRIDGE CLUB / WORLD CATALOG</p><h1>Deep<br><em>Index.</em></h1></div><div><p id="worldSummary" aria-live="polite">Search ${fiction?'interactive fiction':'Wikidata game metadata'} by the beginning of a title.</p><a class="button ghost small" href="#magazine">Back to the discovery feed</a></div></section><div class="issue-toolbar"><div class="row" aria-label="Catalog dataset"><a class="button ghost small" href="#world" ${fiction?'':'aria-current="page"'}>Wikidata</a><a class="button ghost small" href="#world/fiction" ${fiction?'aria-current="page"':''}>Interactive fiction</a></div><form id="worldSearch" class="row"><input name="titlePrefix" type="search" required maxlength="120" aria-label="Beginning of title" placeholder="${fiction?'Try Zork':'Try Super Mario'}"><select name="platform" aria-label="Platform" ${fiction?'hidden disabled':''}><option value="">All linked platforms</option></select><button class="button small" type="submit">Find titles</button></form><p id="worldCount" class="quiet" aria-live="polite">Enter the beginning of a game title.</p></div><div class="issue-deck" id="worldDeck" role="region" tabindex="0" aria-label="Swipe or scroll through catalog results"></div><div class="issue-controls row"><button id="worldMore" class="ghost small" type="button" hidden>Load more</button><a class="button ghost small" href="#backlog">Full play tracker</a></div><p class="issue-credit">Source: ${fiction?'<a href="https://www.ifarchive.org/indexes/if-archive/info/ifdb/" target="_blank" rel="noopener noreferrer">Interactive Fiction Database public export</a> (September 1, 2026). Titles and listing links only. <a href="https://ifdb.org/copyright" target="_blank" rel="noopener noreferrer">IFDB credits and rights</a>; game files and cover art aren’t included. Listings may overlap the Wikidata catalog.':'<a href="https://www.kaggle.com/datasets/kaitoland/wikidata-video-games-catalog" target="_blank" rel="noopener noreferrer">Wikidata game snapshot</a> and <a href="https://query-next.wikidata.org/" target="_blank" rel="noopener noreferrer">incremental Wikidata updates</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Metadata only. Releases and platforms can be missing. This catalog is separate from New listings and from the Libretro classics; the same game might appear in both.'}</p>`;
   const form=$('#worldSearch');
-  form.addEventListener('submit',event=>{event.preventDefault();void search(form);});
-  form.elements.platform.addEventListener('change',()=>{if(form.elements.titlePrefix.value.trim())void search(form);});
+  form.addEventListener('submit',event=>{event.preventDefault();void search(form,source);});
+  form.elements.platform.addEventListener('change',()=>{if(form.elements.titlePrefix.value.trim())void search(form,source);});
   $('#worldMore').addEventListener('click',()=>{limit+=18;draw();});
-  void index().then(meta=>{
+  void index(source).then(meta=>{
    if($('#worldSearch')!==form)return;
+   if(fiction){$('#worldSummary').textContent=`${meta.count.toLocaleString()} interactive fiction listings · IFDB snapshot, September 1, 2026`;return;}
    const opts=Object.entries(meta.platforms).filter(([,label])=>label).sort((a,b)=>a[1].localeCompare(b[1]));
    for(const [id,label] of opts)form.elements.platform.add(new Option(label,id));
    const updated=typeof meta.latestEditWindowEnd==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(meta.latestEditWindowEnd);

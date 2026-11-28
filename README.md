@@ -31,3 +31,7 @@ On phones, Feed, World Catalog, Arcade and Backlog are on the bottom dock. Secti
 New listings includes more publisher-tagged browser games, including Bitsy, GB Studio, MicroStudio, PuzzleScript, Twine, LowRes NX, Pixel Vision 8 and Pyxel. Tags do not guarantee where a game will run, and the catalog retains its existing source limits.
 
 The refresh uses larger bounded batches to work through the historical Wikidata gap, splitting dense windows and keeping metadata from completed contiguous windows. It does not advance past a failed window. Run the downloadable website locally from its extracted directory with `python3 -m http.server 8000`, then open `http://localhost:8000/#world`.
+
+## Interactive fiction (v50)
+
+World Catalog now has an **Interactive fiction** shelf containing 15,747 IFDB listing titles and source links. Try `Zork` or `Arnold the Adventurer III`. It uses the same searchable swipe cards and local tracker, and recently loaded title shards can be reopened offline. This source is a dated public export, not an hourly crawler. See [catalog credits](CATALOG-NOTICE.md).

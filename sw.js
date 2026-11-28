@@ -1,4 +1,4 @@
-const CACHE='agm-shell-v49-1';
+const CACHE='agm-shell-v50';
 const ASSETS=['./','index.html','style.css','app.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json','magazine.css','magazine-data.js','magazine.js','feedback.js','world-catalog.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
@@ -17,7 +17,7 @@ self.addEventListener('fetch',event=>{
   if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
   const relative=url.pathname.slice(scope.pathname.length);
   const metadata=/^catalog\/(?:index|[0-9a-f])\.json$/.test(relative);
-  const world=/^catalog\/world-2026-10-30\/(?:index|titles\/[a-f0-9]+(?:-[a-f0-9]+)?)\.json$/.test(relative);
+  const world=/^catalog\/(?:world-2026-10-30|ifdb-2026-09-01)\/(?:index|titles\/[a-f0-9]+(?:-[a-f0-9]+)?)\.json$/.test(relative);
   if(!ASSETS.includes(relative)&&!metadata&&!world&&request.mode!=='navigate')return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
@@ -27,7 +27,7 @@ self.addEventListener('fetch',event=>{
       if(world&&response.headers.get('content-type')?.includes('json')){
         try{
           await cache.put(request,response.clone());
-          const lookups=(await cache.keys()).filter(k=>new URL(k.url).pathname.includes('/world-2026-10-30/titles/'));
+          const lookups=(await cache.keys()).filter(k=>new URL(k.url).pathname.includes('/titles/'));
           await Promise.all(lookups.slice(0,Math.max(0,lookups.length-16)).map(k=>cache.delete(k)));
         }catch{}
       }
