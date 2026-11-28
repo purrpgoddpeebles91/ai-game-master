@@ -109,3 +109,8 @@ From **Sections → Play & reading log** or the Backlog, record a play/reading s
 ## v70: personal Next up shortlist
 
 Open **Sections → Next up** or use **Find my next game** from the Backlog. It ranks unsaved, already-loaded listings by overlap with the tags and categories in your saved games, weighted by their local progress status and repeated user-entered sessions. Each pick shows the metadata match that contributed to it; a filter and Show more keep the shortlist usable. The scoring runs locally, preserves source links, and does not imply a review, compatibility result, complete web search, or uploaded play history. Existing library data and backup formats are unchanged.
+
+
+## v71: cleaner recommendation signals
+
+The Next up shortlist ignores tags that exactly repeat a repository license or describe an archived/unmaintained project, so legal and project-status metadata do not masquerade as personal taste.
