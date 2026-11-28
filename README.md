@@ -89,3 +89,8 @@ The Backlog now exports a single versioned backup containing saved listings, pla
 ## v65: gaming magazines and comics metadata
 
 The Feed’s **Print & comics** filter adds a curated 22-record starter index of gaming magazines, comics and manga, including Nintendo Power, Famitsu, PC Gamer, Nintendo Comics System and Sonic the Hedgehog comic books. Titles and brief descriptions come from Wikidata’s CC0 structured data and link to each entity record. The two-hour workflow checks those selected entity records alongside other configured sources; the index does not contain issue scans, articles, covers, reviews or other copyrighted media, and it is not a complete catalog. Saved records can be organized in existing shelves; print listings use reading-status labels.
+
+
+## v66: source coverage console
+
+Open **Sections → Coverage map** to compare published dataset manifest counts, attribution/scope summaries and the latest refresh-status record. Dataset totals are kept separate because records overlap; an absent automatic-run timestamp is shown as unobserved, not inferred from a manual check. This dashboard describes the current selected indexes and does not imply complete web coverage or host full game/media files.

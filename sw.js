@@ -1,5 +1,5 @@
-const CACHE='agm-shell-v65';
-const ASSETS=['./','index.html','style.css','app.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json','magazine.css','magazine-data.js','magazine.js','feedback.js','world-catalog.js'];
+const CACHE='agm-shell-v66';
+const ASSETS=['./','index.html','style.css','app.js','coverage.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json','magazine.css','magazine-data.js','magazine.js','feedback.js','world-catalog.js','CATALOG-NOTICE.md'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'})));
@@ -16,7 +16,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url), scope=new URL(self.registration.scope);
   if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
   const relative=url.pathname.slice(scope.pathname.length);
-  const metadata=/^catalog\/(?:refresh-status|index|[0-9a-f])\.json$/.test(relative);
+  const metadata=/^catalog\/(?:refresh-status|discovery-log|index|[0-9a-f])\.json$/.test(relative);
   const world=/^catalog\/(?:world-2026-10-30|ifdb-2026-09-01|opengamedb-steam|opengamedb-platforms|mame-software|fcdb|libretro-j2me)\/(?:index|titles\/[a-f0-9]+(?:-[a-f0-9]+)?)\.json$/.test(relative);
   if(!ASSETS.includes(relative)&&!metadata&&!world&&request.mode!=='navigate')return;
   event.respondWith((async()=>{
