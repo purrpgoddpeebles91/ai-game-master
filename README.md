@@ -63,3 +63,8 @@ The [MAME software shelf](https://purrpgoddpeebles91.github.io/ai-game-master/#w
 ## MAME preservation shelf (v59)
 
 The public MAME shelf now searches 142,475 software records across 811 lists at the pinned MAME revision. Entries include games, applications, regional revisions and media variants; they are not 142,475 distinct playable games. Only title, list name, recorded year and publisher are indexed; no ROMs, disk images, ROM hashes, BIOS, or artwork are included. The source lists are explicitly CC0. Every-hour workflow checks the upstream Git tree and fetches only changed XML lists; a failed or malformed update leaves the prior shelf in place. The snapshot is included in the all-shelves prefix search and its cached results work offline. See [MAME data and refresh details](CATALOG-NOTICE.md#mame-software-lists-cc0).
+
+
+## Personal collections and related picks (v61)
+
+Open **Sections → Collections** or use the Backlog’s Collections button to create shelves from saved catalog entries. A listing’s detail card now shows a small set of related records only when available loaded catalog metadata shares tags, category or source. These are local organization and metadata-based discovery hints—not a web crawl, compatibility check, complete game record, or media/review mirror. Collection assignments and names stay in this browser and can be managed separately from play status.
