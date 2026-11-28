@@ -19,7 +19,7 @@ FEEDS += [(label, 'itch.io', f'https://itch.io/games/newest/platform-web/tag-{ta
             ('Bitsy','bitsy'),('GB Studio','gb-studio'),('MicroStudio','microstudio'),
             ('PuzzleScript','puzzlescript'),('Twine','twine'),('LowRes NX','lowres-nx'),
             ('Pixel Vision 8','pixel-vision-8'),('Pyxel','pyxel'),('Fantasy console (tag)','fantasy-console')]]
-EMUS={'libretro/RetroArch':'RetroArch','mamedev/mame':'MAME','ares-emulator/ares':'ares','mgba-emu/mgba':'mGBA','dolphin-emu/dolphin':'Dolphin','PCSX2/pcsx2':'PCSX2','PPSSPP/ppsspp':'PPSSPP','RPCS3/rpcs3':'RPCS3','stenzek/duckstation':'DuckStation'}
+EMUS={'libretro/RetroArch':'RetroArch','mamedev/mame':'MAME','ares-emulator/ares':'ares','mgba-emu/mgba':'mGBA','dolphin-emu/dolphin':'Dolphin','PCSX2/pcsx2':'PCSX2','hrydgard/ppsspp':'PPSSPP','RPCS3/rpcs3':'RPCS3','stenzek/duckstation':'DuckStation'}
 
 def get(url):
  req=Request(url,headers={'User-Agent':'AI-Game-Master (public metadata index)','Accept':'application/json' if '/repos/' in url else '*/*'})
@@ -65,9 +65,23 @@ def carts(url,platform,regex):
  p=CartParser(regex);p.feed(get(url))
  return [row(title,platform,platform,urljoin(url,path)) for path,title in p.items.items()]
 def emulator(repo,name):
- d=json.loads(get('https://api.github.com/repos/'+repo+'/releases/latest'));u=safe(d.get('html_url',''),['github.com']);tag=d.get('tag_name','')
- if not u or not tag:return []
- return [row(f'{name} {tag}','Emulators','GitHub Releases',u,(d.get('published_at') or '')[:10],name)]
+ # GitHub's public releases Atom feed also covers projects such as Dolphin that
+ # publish tagged releases without a GitHub API 'latest release' object.
+ feed_url=f'https://github.com/{repo}/releases.atom'
+ root=ElementTree.fromstring(get(feed_url))
+ ns={'atom':'http://www.w3.org/2005/Atom'}
+ entries=root.findall('./atom:entry',ns)
+ if not entries:raise ValueError('GitHub releases feed returned no entries')
+ entry=entries[0]
+ tag=(entry.findtext('atom:title','',ns) or '').strip()
+ href=next((link.get('href','') for link in entry.findall('atom:link',ns) if link.get('rel')=='alternate'), '')
+ u=safe(href,['github.com'])
+ expected=f'https://github.com/{repo}/releases/tag/'
+ if not tag or not u.startswith(expected):raise ValueError('GitHub release feed entry did not match the configured repository')
+ updated=(entry.findtext('atom:updated','',ns) or '').strip()
+ try: date=datetime.fromisoformat(updated.replace('Z','+00:00')).astimezone(timezone.utc).date().isoformat()
+ except (ValueError,TypeError):date=''
+ return [row(f'{name} {tag}','Emulators','GitHub Releases',u,date,name)]
 def read(path,pre,suffix):
  text=path.read_text(); assert text.startswith(pre) and text.rstrip().endswith(suffix),path
  return json.loads(text[len(pre):].rstrip().removesuffix(suffix))

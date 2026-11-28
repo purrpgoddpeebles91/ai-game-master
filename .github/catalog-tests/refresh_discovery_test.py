@@ -56,5 +56,41 @@ class DiscoveryLog(unittest.TestCase):
         self.assertIn("cron: '17 */2 * * *'", text)
 
 
+class GitHubReleaseFeeds(unittest.TestCase):
+    DOLPHIN = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>2609b</title><updated>2026-11-08T01:16:33Z</updated><link rel="alternate" href="https://github.com/dolphin-emu/dolphin/releases/tag/2609b" /></entry></feed>"""
+    PPSSPP = """<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>v1.20.4</title><updated>2026-05-16T12:44:47Z</updated><link rel="alternate" href="https://github.com/hrydgard/ppsspp/releases/tag/v1.20.4" /></entry></feed>"""
+
+    def test_canonical_repositories_and_atom_feed_records(self):
+        original_get = refresh.get
+        feeds = {
+            'https://github.com/dolphin-emu/dolphin/releases.atom': self.DOLPHIN,
+            'https://github.com/hrydgard/ppsspp/releases.atom': self.PPSSPP,
+        }
+        try:
+            self.assertEqual(refresh.EMUS['dolphin-emu/dolphin'], 'Dolphin')
+            self.assertEqual(refresh.EMUS['hrydgard/ppsspp'], 'PPSSPP')
+            self.assertNotIn('PPSSPP/ppsspp', refresh.EMUS)
+            refresh.get = lambda url: feeds[url]
+            dolphin = refresh.emulator('dolphin-emu/dolphin', 'Dolphin')[0]
+            ppsspp = refresh.emulator('hrydgard/ppsspp', 'PPSSPP')[0]
+            self.assertEqual(dolphin[1], 'Dolphin 2609b')
+            self.assertEqual(dolphin[4], 'https://github.com/dolphin-emu/dolphin/releases/tag/2609b')
+            self.assertEqual(dolphin[5], '2026-11-08')
+            self.assertEqual(ppsspp[1], 'PPSSPP v1.20.4')
+            self.assertEqual(ppsspp[4], 'https://github.com/hrydgard/ppsspp/releases/tag/v1.20.4')
+            self.assertEqual(ppsspp[5], '2026-05-16')
+        finally:
+            refresh.get = original_get
+
+    def test_rejects_release_links_for_another_repository(self):
+        original_get = refresh.get
+        refresh.get = lambda _url: self.DOLPHIN.replace('dolphin-emu/dolphin/releases/tag/', 'attacker/other/releases/tag/')
+        try:
+            with self.assertRaisesRegex(ValueError, 'did not match'):
+                refresh.emulator('dolphin-emu/dolphin', 'Dolphin')
+        finally:
+            refresh.get = original_get
+
+
 if __name__ == '__main__':
     unittest.main()
