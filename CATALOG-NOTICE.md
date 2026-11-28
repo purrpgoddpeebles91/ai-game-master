@@ -39,3 +39,7 @@ This shelf adapts the 32 non-Steam platform CSVs present at the [pinned OpenGame
 ## MAME Software Lists (CC0)
 
 This snapshot indexes titles, recorded years, publishers and software-list identifiers from the [MAME Software Lists](https://github.com/mamedev/mame/tree/1a2bbb8a8836bc8e05f82c7ec43635aeca1b7ae3/hash), made available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Only XML files with an explicit CC0 header are processed. The shelf includes non-game software, duplicates, regional revisions and other variants. It does not establish hardware or emulator compatibility, and includes no software files, BIOS images, artwork or ROM hashes. The manifest records the pinned revision; this shelf is not part of the hourly check yet.
+
+## Refreshing the MAME software snapshot
+
+The hourly workflow compares the official MAME repository’s Git tree with the recorded XML blob IDs. It downloads only changed software-list XML files, checks each file’s Git blob hash and explicit CC0 header, then validates the new title shards before replacing the catalog. Unchanged files remain untouched; removed lists are dropped. A failed, oversized, truncated or malformed update keeps the last valid snapshot, and the refresh status panel reports that outcome. Rebuild the full snapshot from a pinned checkout with `python3 .github/catalog-tools/import_mame.py /path/to/mame/hash catalog/mame-software <40-character-commit-sha>`.

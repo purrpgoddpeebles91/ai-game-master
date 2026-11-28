@@ -1,6 +1,6 @@
 # AI Game Master PWA
 
-The `gh-pages` branch contains the public, installable web-app build. It includes only the browser PWA files—not the native iOS project, full source archive, or catalog database.
+The public, installable web-app build serves selected catalog metadata alongside its browser files. It does not include the native iOS project or full source archive. No game ROMs or software are hosted.
 
 The site is public. The app is local-first: saved backlog items and catalog imports are kept in this browser on this device, not synced to an account. Searches may contact the source services named in the app. No third-party game files or ROMs are hosted here.
 
@@ -59,3 +59,7 @@ In v57, **World Catalog → Console & PC** searches title/platform groups across
 In v58 the scheduled workflow checks the OpenGameDB revision for both Steam and Console & PC, retaining both previous indexes if validation fails. The check is not a scan of Steam itself. The exact source revision is recorded in each shelf’s index.json.
 
 The [MAME software shelf](https://purrpgoddpeebles91.github.io/ai-game-master/#world/mame) searches the pinned CC0 preservation snapshot; choose a software list to narrow the results. The records include software and variants, not just games. They are also found via All shelves.
+
+## MAME preservation shelf (v59)
+
+The public MAME shelf now searches 142,475 software records across 811 lists at the pinned MAME revision. Entries include games, applications, regional revisions and media variants; they are not 142,475 distinct playable games. Only title, list name, recorded year and publisher are indexed; no ROMs, disk images, ROM hashes, BIOS, or artwork are included. The source lists are explicitly CC0. Every-hour workflow checks the upstream Git tree and fetches only changed XML lists; a failed or malformed update leaves the prior shelf in place. The snapshot is included in the all-shelves prefix search and its cached results work offline. See [MAME data and refresh details](CATALOG-NOTICE.md#mame-software-lists-cc0).

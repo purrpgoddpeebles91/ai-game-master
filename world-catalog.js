@@ -36,7 +36,7 @@ const worldCatalog = (() => {
   if((j2me||retro||mame)&&!/^[0-9a-f]{40}$/.test(meta.sourceRevision))throw Error('Invalid catalog revision');
   const shard=meta.keys.includes(prefix)?await read(source,`titles/${prefix}.json`):[];
   return shard.filter(([id,title,,platforms])=>(mame?/^[a-z0-9_]{1,64}:[a-z0-9_]{1,64}$/:j2me||retro?/^[0-9a-f]{24}$/:fantasy?/^(?:pico8|tic80|pyxel|pyxelpico)-[a-z0-9]{1,48}$/:steam?/^[1-9][0-9]{0,9}$/:fiction?/^[a-z0-9]{1,32}$/:/^Q[1-9][0-9]*$/).test(id)&&typeof title==='string'&&Array.isArray(platforms)&&normal(title).startsWith(q)&&(!platform||platforms.includes(platform))).map(([id,title,date,platforms,link])=>{
-    if(mame){const code=platforms[0]; const label=meta.platforms[code]||''; const url=/^[a-z0-9_]+$/.test(code)&&label?`https://github.com/mamedev/mame/blob/${meta.sourceRevision}/hash/${code}.xml`:'';return {id:`mame-${id}`,title,platform:label,provider:'MAME Software Lists',url,published:/^\d{4}$/.test(date)?date:'',category:'Preservation metadata',description:[date,link].filter(Boolean).join(' · '),source:'magazine',tags:[label,'MAME'].filter(Boolean),feeds:[]};}
+    if(mame){const code=platforms[0],label=meta.platforms[code]||'',url=/^[a-z0-9_]+$/.test(code)&&label?`https://github.com/mamedev/mame/blob/${meta.sourceRevision}/hash/${code}.xml`:'';return {id:`mame-${id}`,title,platform:label,provider:'MAME Software Lists',url,published:/^\d{4}$/.test(date)?date:'',category:'Preservation metadata',description:[date,link].filter(Boolean).join(' · '),source:'magazine',tags:[label,'MAME'].filter(Boolean),feeds:[]};}
     if(retro){const idPlatform=platforms[0]; const label=meta.platforms[idPlatform]||''; const url=/^[a-z0-9_-]+$/.test(idPlatform)&&label?`https://github.com/karlforshaw/opengamedb/blob/${meta.sourceRevision}/${idPlatform}.csv`:'';return {id:`opengamedb-platforms-${id}`,title,platform:label,provider:'OpenGameDB',url,published:date,category:'Title and platform metadata',description:'',source:'magazine',tags:[label,'OpenGameDB'].filter(Boolean),feeds:[]};}
     if(j2me)return {id:`libretro-j2me-${id}`,title,platform:'J2ME',provider:'Libretro Database',url:`https://github.com/libretro/libretro-database/blob/${meta.sourceRevision}/dat/Mobile%20-%20J2ME.dat`,published:'',category:'Archive title metadata',description:`${Number.isSafeInteger(link)?link:0} matching archive entries · may include software and variants`,source:'magazine',tags:['J2ME','Classic mobile'],feeds:[]};
     if(fantasy){const label=meta.platforms[platforms[0]]||'Fantasy console';const url=typeof link==='string'&&/^https:\/\/(?:www\.lexaloffle\.com|tic80\.com|github\.com|kitao\.github\.io)\//.test(link)?link:'';return {id:`fcdb-${id}`,title,platform:label,provider:'Fantasy Console Database',url,published:date,category:'Listing metadata',description:'',source:'magazine',tags:[label],feeds:[]};}
@@ -88,14 +88,14 @@ const worldCatalog = (() => {
    if(!date||!['schedule','workflow_dispatch'].includes(report.trigger)||!report.sources)throw Error();
    const header=document.createElement('p');
    header.textContent=`Last available report: ${date} (${report.trigger==='schedule'?'automatic':'manual'}). ${automatic?'Last recorded automatic run: '+automatic+'.':'No automatic run recorded in this report.'}`;
-   const list=document.createElement('ul'), sources={feeds:'Release feeds',wikidata:'Wikidata',fantasy:'Fantasy consoles',java:'Java mobile',fiction:'Interactive fiction',opengamedb:'Steam and Console & PC'};
+   const list=document.createElement('ul'), sources={feeds:'Release feeds',wikidata:'Wikidata',fantasy:'Fantasy consoles',java:'Java mobile',fiction:'Interactive fiction',opengamedb:'Steam and Console & PC',mame:'MAME software'};
    const status={checked:'checked for updates',partial:'check incomplete; available updates kept',retained:'check failed; prior data kept'};
    for(const [id,label] of Object.entries(sources)){
     const item=document.createElement('li');
     item.textContent=label+': '+(Object.hasOwn(status,report.sources[id])?status[report.sources[id]]:'not reported');
     list.append(item);
    }
-   const detail=document.createElement('p');detail.textContent='Steam and Console & PC update when OpenGameDB publishes new usable data. A check can find no new data, and GitHub may delay or skip scheduled runs.';
+   const detail=document.createElement('p');detail.textContent='MAME software metadata is checked against the pinned upstream lists. Other source checks may find no new data, and GitHub may delay or skip scheduled runs.';
    panel.replaceChildren(header,list,detail);
   }catch{panel.textContent='A refresh report isn’t available right now. You can still search the catalog.';}
  }

@@ -28,8 +28,10 @@ jobs:
         run: python3 .github/catalog-tests/ifdb_refresh_test.py
       - name: Check refresh reporting
         run: python3 .github/catalog-tests/refresh_status_test.py
-      - name: Check MAME snapshot and importer
-        run: python3 .github/catalog-tests/mame_index_test.py
+      - name: Check MAME snapshot and refresh
+        run: |
+          python3 .github/catalog-tests/mame_index_test.py
+          python3 .github/catalog-tests/mame_refresh_test.py
       - name: Check OpenGameDB retention
         run: python3 .github/catalog-tests/opengamedb_refresh_test.py
       - name: Refresh the catalogs and retain prior records
@@ -39,7 +41,7 @@ jobs:
           AGM_GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" != push ]; then
-            feeds=checked wikidata=checked fantasy=checked java=checked fiction=checked opengamedb=checked
+            feeds=checked wikidata=checked fantasy=checked java=checked fiction=checked opengamedb=checked mame=checked
             export AGM_FEED_REPORT="$RUNNER_TEMP/agm-feed-status.txt"
             export AGM_WORLD_REPORT="$RUNNER_TEMP/agm-world-status.txt"
             rm -f "$AGM_FEED_REPORT" "$AGM_WORLD_REPORT"
@@ -84,7 +86,13 @@ jobs:
             if [ "$wikidata" = checked ] && [ -f "$AGM_WORLD_REPORT" ] && grep -qx partial "$AGM_WORLD_REPORT"; then
               wikidata=partial
             fi
-            python3 .github/catalog-tools/refresh_status.py "$EVENT" "feeds=$feeds" "wikidata=$wikidata" "fantasy=$fantasy" "java=$java" "fiction=$fiction" "opengamedb=$opengamedb"
+            if ! python3 .github/catalog-tools/refresh_mame.py catalog/mame-software; then
+              mame=retained
+              echo '::warning::MAME refresh did not finish safely; prior CC0 metadata retained.'
+              git restore -- catalog/mame-software
+              git clean -fd -- catalog/mame-software
+            fi
+            python3 .github/catalog-tools/refresh_status.py "$EVENT" "feeds=$feeds" "wikidata=$wikidata" "fantasy=$fantasy" "java=$java" "fiction=$fiction" "opengamedb=$opengamedb" "mame=$mame"
           fi
           git add -A -- catalog .github/catalog-tools/world-state.json
           if ! git diff --cached --quiet -- catalog; then

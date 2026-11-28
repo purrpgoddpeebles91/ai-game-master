@@ -4,7 +4,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-SOURCES = ('feeds','wikidata','fantasy','java','fiction','opengamedb')
+SOURCES = ('feeds','wikidata','fantasy','java','fiction','opengamedb','mame')
 STATES = {'checked','partial','retained'}
 
 def snapshot(previous, trigger, outcomes, now):

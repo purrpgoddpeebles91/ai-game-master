@@ -8,12 +8,15 @@ from import_wikidata import key, normalize
 from refresh_world import write
 
 
+def git_blob_sha(content):
+    return __import__('hashlib').sha1(b'blob '+str(len(content)).encode()+b'\0'+content).hexdigest()
+
 def build(source, out, revision):
     if not re.fullmatch(r'[0-9a-f]{40}', revision):
         raise ValueError('Invalid MAME revision')
     if out.exists():
         raise ValueError('Use a fresh output directory')
-    platforms, shards, seen, skipped = {}, defaultdict(list), set(), []
+    platforms, shards, seen, skipped, source_files = {}, defaultdict(list), set(), [], {}
     for path in sorted(source.glob('*.xml')):
         text = path.read_text(encoding='utf-8-sig')
         header = text.split('<softwarelist', 1)[0]
@@ -21,6 +24,7 @@ def build(source, out, revision):
         if not any(re.search(r'^\s*license:\s*CC0-1\.0\s*$', comment, re.M) for comment in comments):
             skipped.append(path.name)
             continue
+        source_files[path.name] = git_blob_sha(path.read_bytes())
         doc = ET.fromstring(text)
         if doc.tag != 'softwarelist':
             raise ValueError(f'Unexpected root: {path.name}')
@@ -45,7 +49,7 @@ def build(source, out, revision):
     for prefix, rows in shards.items():
         write(out/'titles'/f'{prefix}.json', sorted(rows, key=lambda row: (normalize(row[1]), row[0])))
     write(out/'index.json', {'count':len(seen), 'keys':sorted(shards), 'platforms':platforms,
-                            'sourceRevision':revision, 'skippedXml':skipped})
+                            'sourceRevision':revision, 'sourceFiles':source_files, 'skippedXml':skipped})
     return len(seen), len(platforms), skipped
 
 
