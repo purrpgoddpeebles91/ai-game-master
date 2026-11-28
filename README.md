@@ -79,3 +79,8 @@ Open **Sections → Collections** or use the Backlog’s Collections button to c
 ## v62 quality pass
 
 The local-first collection room uses responsive shelves and source-aware detail pages. The updated cabinet icon and navigation styling are tuned for compact touch screens, with safe-area spacing. Collection records remain in browser storage; the catalog still contains selected source snapshots rather than every game on the web.
+
+
+## v64: portable collection shelves
+
+The Backlog now exports a single versioned backup containing saved listings, play statuses, collection names, and each shelf’s item links. Restore merges into this browser instead of replacing your existing library. Listings already present in the loaded catalog keep their source metadata; unmatched records restore as personal imports. Backups contain only your locally saved listing metadata and HTTPS source links—not game files, external media, or reviews.
