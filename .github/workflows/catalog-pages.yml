@@ -24,6 +24,8 @@ jobs:
           ref: gh-pages
       - name: Check the World Catalog merge
         run: python3 .github/catalog-tests/world_refresh_test.py
+      - name: Check IFDB snapshot updates
+        run: python3 .github/catalog-tests/ifdb_refresh_test.py
       - name: Refresh the catalogs and retain prior records
         id: change
         env:
@@ -49,6 +51,11 @@ jobs:
               echo '::warning::Libretro J2ME refresh did not finish; prior listings retained.'
               git restore -- catalog/libretro-j2me
               git clean -fd -- catalog/libretro-j2me
+            fi
+            if ! python3 .github/catalog-tools/refresh_ifdb.py; then
+              echo '::warning::IFDB export check did not finish; prior index retained.'
+              git restore -- catalog/ifdb-2026-09-01
+              git clean -fd -- catalog/ifdb-2026-09-01
             fi
           fi
           git add -A -- catalog .github/catalog-tools/world-state.json

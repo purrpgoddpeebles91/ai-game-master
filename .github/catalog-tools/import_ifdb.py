@@ -33,7 +33,7 @@ def string(value):
     if not value.startswith("'"): return ''
     return unescape(re.sub(r'\\(.)', lambda m:{'n':' ','r':' ','t':' ','0':''}.get(m[1],m[1]), value[1:-1])).strip()
 
-def import_dump(archive, target):
+def import_dump(archive, target, date_value='2026-09-01'):
     shards=defaultdict(list); seen=set(); num_rows=0
     with ZipFile(archive) as z, z.open('ifdb-archive.sql') as data:
         for line in data:
@@ -48,7 +48,7 @@ def import_dump(archive, target):
     (target/'titles').mkdir(parents=True, exist_ok=True)
     for name, rows in shards.items():
         write(target/'titles'/f'{name}.json', sorted(rows,key=lambda r:(normalize(r[1]),r[0])))
-    write(target/'index.json',{'count':sum(map(len,shards.values())), 'keys':sorted(shards), 'platforms':{}, 'date':'2026-09-01'})
+    write(target/'index.json',{'count':sum(map(len,shards.values())), 'keys':sorted(shards), 'platforms':{}, 'date':date_value})
     print(f'{num_rows} source rows, {sum(map(len,shards.values()))} imported, {len(shards)} shards')
 
 if __name__=='__main__': import_dump(Path(sys.argv[1]),Path(sys.argv[2]))

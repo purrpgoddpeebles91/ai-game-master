@@ -34,7 +34,7 @@ The refresh uses larger bounded batches to work through the historical Wikidata 
 
 ## Interactive fiction (v50)
 
-World Catalog now has an **Interactive fiction** shelf containing 15,747 IFDB listing titles and source links. Try `Zork` or `Arnold the Adventurer III`. It uses the same searchable swipe cards and local tracker, and recently loaded title shards can be reopened offline. This source is a dated public export, not an hourly crawler. See [catalog credits](CATALOG-NOTICE.md).
+World Catalog now has an **Interactive fiction** shelf containing 15,747 IFDB listing titles and source links. Try `Zork` or `Arnold the Adventurer III`. It uses the same searchable swipe cards and local tracker, and recently loaded title shards can be reopened offline. This source is a dated public export. Starting in v55 the scheduled job checks the official archive for a newer dated export. The shelf changes when the publisher releases a new snapshot, not on each edit to IFDB. See [catalog credits](CATALOG-NOTICE.md).
 
 ### Steam shelf
 
