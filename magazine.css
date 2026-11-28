@@ -19,3 +19,7 @@ body .top .club-section-grid a{min-height:40px;display:flex;align-items:center;g
 
 @media(max-width:950px){body .top{backdrop-filter:none}}
 .club-sections:has(a[aria-current="page"]) summary{color:var(--lime);border-color:#8ca255}
+#app .issue-toolbar button[aria-pressed="true"]{background:var(--lime);color:#191f12;border-color:var(--lime)}
+#app .issue-toolbar input[type="search"],#app .issue-toolbar select{background:#181e17;color:var(--ink);border:1px solid #616e53;border-radius:.35rem;padding:.55rem .65rem;min-height:42px}
+#app .issue-toolbar input[type="search"]::placeholder{color:#bfc7b4}
+.top .club-nav .nav-glyph{background:none;padding:0;border:0;box-shadow:none}
