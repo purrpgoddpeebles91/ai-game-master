@@ -1,6 +1,8 @@
 'use strict';
 const worldCatalog = (() => {
  const catalogs={world:'catalog/world-2026-10-30/',fiction:'catalog/ifdb-2026-09-01/',steam:'catalog/opengamedb-steam/',fantasy:'catalog/fcdb/',j2me:'catalog/libretro-j2me/'};
+ const labels={world:'Wikidata',fiction:'Interactive fiction',steam:'Steam',fantasy:'Fantasy consoles',j2me:'Java mobile'};
+ let allStatus=null;
  const normal=s=>s.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').trim();
  const key=s=>[...s].slice(0,2).map(c=>c.codePointAt(0).toString(16)).join('-');
  const manifests={};
@@ -24,22 +26,16 @@ const worldCatalog = (() => {
   const deck=$('#worldDeck');if(!deck)return;
   const offset=deck.childElementCount;
   deck.insertAdjacentHTML('beforeend',rows.slice(offset,limit).map((e,i)=>magazine.registerTile(e,i+offset)).join(''));
-  $('#worldCount').textContent=rows.length?`${rows.length.toLocaleString()} matches · showing ${deck.childElementCount.toLocaleString()}`:'No matching titles in this catalog.';
+  const summary=rows.length?`${rows.length.toLocaleString()} ${allStatus?'source matches':'matches'} · showing ${deck.childElementCount.toLocaleString()}`:(allStatus?'No matches in the sources that loaded.':'No matching titles in this catalog.');
+  $('#worldCount').textContent=summary+(allStatus?.missing.length?` · unavailable: ${allStatus.missing.join(', ')}`:'');
   $('#worldMore').hidden=limit>=rows.length;
  }
- async function search(form,source){
+ async function matches(source,q,platform){
   const fiction=source==='fiction', steam=source==='steam', fantasy=source==='fantasy', j2me=source==='j2me';
-  const mark=++token, q=normal(form.elements.titlePrefix.value), platform=form.elements.platform?.value||'';
-  const current=()=>mark===token&&$('#worldSearch')===form;
-  $('#worldDeck').replaceChildren(); $('#worldMore').hidden=true;
-  if(!q){$('#worldCount').textContent='Enter the beginning of a game title.';return;}
-  $('#worldCount').textContent='Looking up titles…';
-  try{
-   const meta=await index(source), prefix=key(q);
-   if(j2me&&!/^[0-9a-f]{40}$/.test(meta.sourceRevision))throw Error('Invalid J2ME revision');
-   const shard=meta.keys.includes(prefix)?await read(source,`titles/${prefix}.json`):[];
-   if(!current())return;
-   rows=shard.filter(([id,title,,platforms])=>(j2me?/^[0-9a-f]{24}$/:fantasy?/^(?:pico8|tic80|pyxel|pyxelpico)-[a-z0-9]{1,48}$/:steam?/^[1-9][0-9]{0,9}$/:fiction?/^[a-z0-9]{1,32}$/:/^Q[1-9][0-9]*$/).test(id)&&typeof title==='string'&&Array.isArray(platforms)&&normal(title).startsWith(q)&&(!platform||platforms.includes(platform))).map(([id,title,date,platforms,link])=>{
+  const meta=await index(source), prefix=key(q);
+  if(j2me&&!/^[0-9a-f]{40}$/.test(meta.sourceRevision))throw Error('Invalid J2ME revision');
+  const shard=meta.keys.includes(prefix)?await read(source,`titles/${prefix}.json`):[];
+  return shard.filter(([id,title,,platforms])=>(j2me?/^[0-9a-f]{24}$/:fantasy?/^(?:pico8|tic80|pyxel|pyxelpico)-[a-z0-9]{1,48}$/:steam?/^[1-9][0-9]{0,9}$/:fiction?/^[a-z0-9]{1,32}$/:/^Q[1-9][0-9]*$/).test(id)&&typeof title==='string'&&Array.isArray(platforms)&&normal(title).startsWith(q)&&(!platform||platforms.includes(platform))).map(([id,title,date,platforms,link])=>{
     if(j2me)return {id:`libretro-j2me-${id}`,title,platform:'J2ME',provider:'Libretro Database',url:`https://github.com/libretro/libretro-database/blob/${meta.sourceRevision}/dat/Mobile%20-%20J2ME.dat`,published:'',category:'Archive title metadata',description:`${Number.isSafeInteger(link)?link:0} matching archive entries · may include software and variants`,source:'magazine',tags:['J2ME','Classic mobile'],feeds:[]};
     if(fantasy){const label=meta.platforms[platforms[0]]||'Fantasy console';const url=typeof link==='string'&&/^https:\/\/(?:www\.lexaloffle\.com|tic80\.com|github\.com|kitao\.github\.io)\//.test(link)?link:'';return {id:`fcdb-${id}`,title,platform:label,provider:'Fantasy Console Database',url,published:date,category:'Listing metadata',description:'',source:'magazine',tags:[label],feeds:[]};}
     if(fiction)return {id:`ifdb-${id}`,title,platform:'Interactive Fiction',provider:'IFDB',url:`https://ifdb.org/viewgame?id=${id}`,published:date,category:'Game metadata',description:'',source:'magazine',tags:['Interactive Fiction','IFDB'],feeds:[]};
@@ -47,18 +43,44 @@ const worldCatalog = (() => {
     const labels=platforms.map(p=>meta.platforms[p]).filter(Boolean);
     return {id:`wikidata-${id}`,title,platform:labels[0]||'',provider:'Wikidata',url:`https://www.wikidata.org/wiki/${id}`,published:date,category:'Game metadata',description:labels.length>1?labels.join(' · '):'',source:'magazine',tags:['Wikidata',...labels],feeds:[]};
    });
+ }
+ async function search(form,source){
+  const mark=++token, q=normal(form.elements.titlePrefix.value), platform=form.elements.platform?.value||'';
+  const current=()=>mark===token&&$('#worldSearch')===form;
+  allStatus=null;rows=[];
+  $('#worldBreakdown').textContent='';
+  $('#worldDeck').replaceChildren(); $('#worldMore').hidden=true;
+  if(!q){$('#worldCount').textContent='Enter the beginning of a game title.';return;}
+  $('#worldCount').textContent='Looking up titles…';
+  try{
+   if(source==='all'){
+    const sources=Object.keys(catalogs);
+    const found=await Promise.allSettled(sources.map(name=>matches(name,q,'')));
+    if(!current())return;
+    const missing=sources.filter((_,i)=>found[i].status==='rejected').map(name=>labels[name]);
+    if(missing.length===sources.length)throw Error('No catalog available');
+    allStatus={missing};
+    const lists=found.map(result=>result.status==='fulfilled'?result.value:[]);
+    for(let i=0,n=Math.max(...lists.map(list=>list.length));i<n;i++)for(const list of lists)if(list[i])rows.push(list[i]);
+    $('#worldBreakdown').textContent=sources.map((name,i)=>`${labels[name]}: ${found[i].status==='fulfilled'?lists[i].length.toLocaleString():'unavailable'}`).join(' · ');
+   }else{
+    const list=await matches(source,q,platform);
+    if(!current())return;
+    rows=list;
+   }
    limit=18;draw();
    if([...q].length===1)$('#worldCount').textContent+=' Type another character to find longer titles.';
   }catch{if(current())$('#worldCount').textContent='This part of the catalog isn’t available right now. Try again online.';}
  }
  function show(panel){
-  const steam=panel==='steam', fiction=panel==='fiction', fantasy=panel==='fantasy', j2me=panel==='j2me', source=j2me?'j2me':steam?'steam':fiction?'fiction':fantasy?'fantasy':'world';
-  ++token;rows=[];
-  app.innerHTML=`<section class="issue-intro"><div><p class="issue-kicker">CARTRIDGE CLUB / WORLD CATALOG</p><h1>Deep<br><em>Index.</em></h1></div><div><p id="worldSummary" aria-live="polite">Search ${j2me?'Java mobile titles':fantasy?'fantasy-console listings':steam?'Steam listings':fiction?'interactive fiction':'Wikidata game metadata'} by the beginning of a title.</p><a class="button ghost small" href="#magazine">Back to the discovery feed</a></div></section><div class="issue-toolbar"><div class="row" aria-label="Catalog dataset"><a class="button ghost small" href="#world" ${fiction||steam||fantasy||j2me?'':'aria-current="page"'}>Wikidata</a><a class="button ghost small" href="#world/fiction" ${fiction?'aria-current="page"':''}>Interactive fiction</a><a class="button ghost small" href="#world/steam" ${steam?'aria-current="page"':''}>Steam</a><a class="button ghost small" href="#world/fantasy" ${fantasy?'aria-current="page"':''}>Fantasy consoles</a><a class="button ghost small" href="#world/j2me" ${j2me?'aria-current="page"':''}>Java mobile</a></div><form id="worldSearch" class="row"><input name="titlePrefix" type="search" required maxlength="120" aria-label="Beginning of title" placeholder="${j2me?'Try Asphalt':fantasy?'Try Birds With Guns':steam?'Try Portal':fiction?'Try Zork':'Try Super Mario'}"><select name="platform" aria-label="Platform" ${fiction||steam||j2me?'hidden disabled':''}><option value="">All linked platforms</option></select><button class="button small" type="submit">Find titles</button></form><p id="worldCount" class="quiet" aria-live="polite">Enter the beginning of a game title.</p></div><div class="issue-deck" id="worldDeck" role="region" tabindex="0" aria-label="Swipe or scroll through catalog results"></div><div class="issue-controls row"><button id="worldMore" class="ghost small" type="button" hidden>Load more</button><a class="button ghost small" href="#backlog">Full play tracker</a></div><p class="issue-credit">Source: ${j2me?'<a href="https://github.com/libretro/libretro-database" target="_blank" rel="noopener noreferrer">Libretro Database and 2s / The New J2ME Software Archive Lite</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Adapted into title groups; counts can include apps, regional variants, and duplicate games. No downloads or device compatibility are implied.':fantasy?'<a href="https://github.com/hp7hao/fcdb" target="_blank" rel="noopener noreferrer">Fantasy Console Database</a>, via Lexaloffle BBS, TIC-80 community, Pyxel User Examples and PyxelPico. Titles and links only; some entries are demos or ports, and may overlap other shelves. No cartridges, game code or art are included.':steam?'<a href="https://github.com/karlforshaw/opengamedb/tree/d4b634845ad83c7f093e3a3278d5d9c45ad4957b" target="_blank" rel="noopener noreferrer">Karl Forshaw and OpenGameDB contributors</a> (<a href="OPENGAMEDB-LICENSE.md">MIT license</a>). Snapshot of listing metadata only. May overlap the other catalogs; store availability, game type, and device compatibility are not verified.':fiction?'<a href="https://www.ifarchive.org/indexes/if-archive/info/ifdb/" target="_blank" rel="noopener noreferrer">Interactive Fiction Database public export</a> (September 1, 2026). Titles and listing links only. <a href="https://ifdb.org/copyright" target="_blank" rel="noopener noreferrer">IFDB credits and rights</a>; game files and cover art aren’t included. Listings may overlap the Wikidata catalog.':'<a href="https://www.kaggle.com/datasets/kaitoland/wikidata-video-games-catalog" target="_blank" rel="noopener noreferrer">Wikidata game snapshot</a> and <a href="https://query-next.wikidata.org/" target="_blank" rel="noopener noreferrer">incremental Wikidata updates</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Metadata only. Releases and platforms can be missing. This catalog is separate from New listings and from the Libretro classics; the same game might appear in both.'}</p>`;
+  const all=panel==='all', steam=panel==='steam', fiction=panel==='fiction', fantasy=panel==='fantasy', j2me=panel==='j2me', source=all?'all':j2me?'j2me':steam?'steam':fiction?'fiction':fantasy?'fantasy':'world';
+  ++token;rows=[];allStatus=null;
+  app.innerHTML=`<section class="issue-intro"><div><p class="issue-kicker">CARTRIDGE CLUB / WORLD CATALOG</p><h1>Deep<br><em>Index.</em></h1></div><div><p id="worldSummary" aria-live="polite">Search ${all?'all five catalog shelves':j2me?'Java mobile titles':fantasy?'fantasy-console listings':steam?'Steam listings':fiction?'interactive fiction':'Wikidata game metadata'} by the beginning of a title.</p><a class="button ghost small" href="#magazine">Back to the discovery feed</a></div></section><div class="issue-toolbar"><div class="row" aria-label="Catalog dataset"><a class="button ghost small" href="#world/all" ${all?'aria-current="page"':''}>All shelves</a><a class="button ghost small" href="#world" ${all||fiction||steam||fantasy||j2me?'':'aria-current="page"'}>Wikidata</a><a class="button ghost small" href="#world/fiction" ${fiction?'aria-current="page"':''}>Interactive fiction</a><a class="button ghost small" href="#world/steam" ${steam?'aria-current="page"':''}>Steam</a><a class="button ghost small" href="#world/fantasy" ${fantasy?'aria-current="page"':''}>Fantasy consoles</a><a class="button ghost small" href="#world/j2me" ${j2me?'aria-current="page"':''}>Java mobile</a></div><form id="worldSearch" class="row"><input name="titlePrefix" type="search" required maxlength="120" aria-label="Beginning of title" placeholder="${j2me?'Try Asphalt':fantasy?'Try Birds With Guns':steam?'Try Portal':fiction?'Try Zork':'Try Super Mario'}"><select name="platform" aria-label="Platform" ${all||fiction||steam||j2me?'hidden disabled':''}><option value="">All linked platforms</option></select><button class="button small" type="submit">Find titles</button></form><p id="worldCount" class="quiet" aria-live="polite">Enter the beginning of a game title.</p><p id="worldBreakdown" class="quiet" aria-live="polite"></p></div><div class="issue-deck" id="worldDeck" role="region" tabindex="0" aria-label="Swipe or scroll through catalog results"></div><div class="issue-controls row"><button id="worldMore" class="ghost small" type="button" hidden>Load more</button><a class="button ghost small" href="#backlog">Full play tracker</a></div><p class="issue-credit">${all?'Listings can overlap across shelves and include apps, demos, or variants. Counts are source matches, not unique games. See each shelf for source details and licenses.':'Source: '}${all?'':j2me?'<a href="https://github.com/libretro/libretro-database" target="_blank" rel="noopener noreferrer">Libretro Database and 2s / The New J2ME Software Archive Lite</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Adapted into title groups; counts can include apps, regional variants, and duplicate games. No downloads or device compatibility are implied.':fantasy?'<a href="https://github.com/hp7hao/fcdb" target="_blank" rel="noopener noreferrer">Fantasy Console Database</a>, via Lexaloffle BBS, TIC-80 community, Pyxel User Examples and PyxelPico. Titles and links only; some entries are demos or ports, and may overlap other shelves. No cartridges, game code or art are included.':steam?'<a href="https://github.com/karlforshaw/opengamedb/tree/d4b634845ad83c7f093e3a3278d5d9c45ad4957b" target="_blank" rel="noopener noreferrer">Karl Forshaw and OpenGameDB contributors</a> (<a href="OPENGAMEDB-LICENSE.md">MIT license</a>). Snapshot of listing metadata only. May overlap the other catalogs; store availability, game type, and device compatibility are not verified.':fiction?'<a href="https://www.ifarchive.org/indexes/if-archive/info/ifdb/" target="_blank" rel="noopener noreferrer">Interactive Fiction Database public export</a> (September 1, 2026). Titles and listing links only. <a href="https://ifdb.org/copyright" target="_blank" rel="noopener noreferrer">IFDB credits and rights</a>; game files and cover art aren’t included. Listings may overlap the Wikidata catalog.':'<a href="https://www.kaggle.com/datasets/kaitoland/wikidata-video-games-catalog" target="_blank" rel="noopener noreferrer">Wikidata game snapshot</a> and <a href="https://query-next.wikidata.org/" target="_blank" rel="noopener noreferrer">incremental Wikidata updates</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a>. Metadata only. Releases and platforms can be missing. This catalog is separate from New listings and from the Libretro classics; the same game might appear in both.'}</p>`;
   const form=$('#worldSearch');
   form.addEventListener('submit',event=>{event.preventDefault();void search(form,source);});
   form.elements.platform.addEventListener('change',()=>{if(form.elements.titlePrefix.value.trim())void search(form,source);});
   $('#worldMore').addEventListener('click',()=>{limit+=18;draw();});
+  if(all)return;
   void index(source).then(meta=>{
    if($('#worldSearch')!==form)return;
    if(j2me){if(!/^[0-9a-f]{40}$/.test(meta.sourceRevision))throw Error('Invalid J2ME revision');$('#worldSummary').textContent=`${meta.count.toLocaleString()} Java mobile title groups · includes games and apps`;return;}

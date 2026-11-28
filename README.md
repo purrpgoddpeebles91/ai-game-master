@@ -47,3 +47,7 @@ Open `#world/fantasy` for the Fantasy Console Database shelf. Search by the begi
 ### Java mobile
 
 Open `#world/j2me` to find and track Java mobile titles using the Libretro J2ME database. This is a metadata shelf containing both games and other apps, grouped by normalized title. Links point to the source catalog, not to downloads. The scheduled GitHub job checks the source file revision and imports on change, retaining the last good index on failure. See the catalog notice for credits and the CC BY-SA 4.0 terms.
+
+### Search all five shelves (v54)
+
+Pick **All shelves** in World Catalog to search Wikidata, IFDB, Steam, fantasy consoles, and Java mobile with one title prefix. Results are interleaved and keep their source labels and tracker identities. The breakdown counts source matches, not unique games, and shows sources that did not load. Dedicated shelves retain source credits and the available platform filters. Recently loaded title searches can work offline; the PWA does not copy the entire database into the browser.
