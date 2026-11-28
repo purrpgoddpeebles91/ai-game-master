@@ -1,6 +1,7 @@
 import json
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -10,33 +11,29 @@ from import_mame import build,git_blob_sha
 
 CC0='''<?xml version="1.0"?>\n<!--\nlicense:CC0-1.0\n--><softwarelist name="{code}" description="{label}"><software name="{ident}"><description>{title}</description><year>{year}</year><publisher>{publisher}</publisher></software></softwarelist>'''
 def blob(text):return text.encode()
-def tree_sha(path):return git_blob_sha(path.read_bytes())
 def entry(name,text):return {'path':name,'type':'blob','sha':git_blob_sha(blob(text))}
 with tempfile.TemporaryDirectory() as tmp:
-    base=Path(tmp); src=base/'input';src.mkdir(); out=base/'catalog'
+    base=Path(tmp);src=base/'input';src.mkdir();out=base/'catalog'
     a=CC0.format(code='list_a',label='List A',ident='old',title='Old Game',year='1989',publisher='A')
     b=CC0.format(code='list_b',label='List B',ident='gone',title='Gone Game',year='1990',publisher='B')
     c=CC0.format(code='list_c',label='List C',ident='new',title='New Game',year='1991',publisher='C')
     for name,text in [('list_a.xml',a),('list_b.xml',b)]: (src/name).write_text(text)
     build(src,out,'1'*40)
-    newrev='2'*40; rootsha='3'*40; hashsha='4'*40
-    responses={
-      'https://api.github.com/repos/mamedev/mame/commits/master':json.dumps({'sha':newrev,'commit':{'tree':{'sha':rootsha}}}).encode(),
-      refresh_mame.API+rootsha:json.dumps({'tree':[{'path':'hash','type':'tree','sha':hashsha}]}).encode(),
-      refresh_mame.API+hashsha:json.dumps({'tree':[entry('list_a.xml',a),entry('list_c.xml',c),entry('ignored.xml','<softwarelist />')]}).encode(),
-      refresh_mame.RAW+newrev+'/hash/list_c.xml':blob(c),
-      refresh_mame.RAW+newrev+'/hash/ignored.xml':blob('<softwarelist />'),
-    }
-    old_get=refresh_mame.get
-    refresh_mame.get=lambda url:responses[url]
+    newrev='2'*40
+    files={'list_a.xml':git_blob_sha(blob(a)),'list_c.xml':git_blob_sha(blob(c)),'ignored.xml':git_blob_sha(blob('<softwarelist />'))}
+    blobs={'list_c.xml':blob(c),'ignored.xml':blob('<softwarelist />')}
+    @contextmanager
+    def fake_snapshot():
+        yield newrev,files,lambda filename:blobs[filename]
+    original=refresh_mame.source_snapshot;refresh_mame.source_snapshot=fake_snapshot
     try:
-      assert refresh_mame.refresh(out) is True
-      assert refresh_mame.refresh(out) is False
-    finally: refresh_mame.get=old_get
+        assert refresh_mame.refresh(out) is True
+        assert refresh_mame.refresh(out) is False
+    finally:refresh_mame.source_snapshot=original
     manifest=json.loads((out/'index.json').read_text())
     assert manifest['sourceRevision']==newrev and manifest['count']==2
     rows=[]
     for prefix in manifest['keys']:rows.extend(json.loads((out/'titles'/f'{prefix}.json').read_text()))
     assert {row[0] for row in rows}=={'list_a:old','list_c:new'}
-    assert set(manifest['sourceFiles'])=={'list_a.xml','list_c.xml','ignored.xml'}
-print('PASS: MAME refresh adds, updates, deletes, skips unlicensed lists, verifies hashes, and avoids rewrites when unchanged')
+    assert set(manifest['sourceFiles'])==set(files)
+print('PASS: MAME refresh adds, updates, deletes, skips unlicensed lists, verifies blob hashes, and avoids rewrites when unchanged')
