@@ -26,9 +26,14 @@ rows=[]
 for shard in index['shards']: rows.extend(json.loads((root/'catalog'/f'{shard}.json').read_text()))
 assert sum(1 for row in rows if row[3]=='Wikidata · CC0' and row[2] in {'Gaming magazine','Gaming comics & manga'})==22
 assert "id==='coverage'" in (root/'app.js').read_text()
-assert 'coverage.js?v=66' in html and 'Coverage map' in html
-assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v66' in sw
-assert 'v=66' in manifest['icons'][0]['src'] and 'v=66' in manifest['icons'][1]['src']
+assert 'coverage.js?v=67' in html and 'Coverage map' in html and 'New finds' in html
+app=(root/'app.js').read_text()
+assert "case 'new':void newFinds()" in app and 'normalizeDiscoveryLog' in app and 'newFindSource' in app
+assert 'First seen in selected-source log' in app and "e.source==='discovery'?e.provider" in app
+log=json.loads((root/'catalog/discovery-log.json').read_text())
+assert log['entries'] and all(isinstance(e.get('id'),str) and isinstance(e.get('title'),str) and e.get('url','').startswith('https://') for e in log['entries'])
+assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v67' in sw
+assert 'v=67' in manifest['icons'][0]['src'] and 'v=67' in manifest['icons'][1]['src']
 ElementTree.parse(root/'icon.svg')
 for size in (192,512):
  data=(root/f'icon-{size}.png').read_bytes()

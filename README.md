@@ -94,3 +94,8 @@ The Feed’s **Print & comics** filter adds a curated 22-record starter index of
 ## v66: source coverage console
 
 Open **Sections → Coverage map** to compare published dataset manifest counts, attribution/scope summaries and the latest refresh-status record. Dataset totals are kept separate because records overlap; an absent automatic-run timestamp is shown as unobserved, not inferred from a manual check. This dashboard describes the current selected indexes and does not imply complete web coverage or host full game/media files.
+
+
+## v67: browse first-seen source finds
+
+Open **Sections → New finds** (also linked from Coverage map) to search and filter the retained first-seen log by title, source and platform, inspect source dates, and save original listing links to the local backlog. It shows only records retained from the configured selected-source checks; missing results do not imply the whole web was searched.
