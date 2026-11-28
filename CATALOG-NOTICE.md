@@ -23,3 +23,7 @@ The Interactive fiction shelf extracts only titles and public listing IDs from t
 ## Steam listings: OpenGameDB snapshot
 
 This shelf adapts the [OpenGameDB `steam.csv` export](https://github.com/karlforshaw/opengamedb/blob/d4b634845ad83c7f093e3a3278d5d9c45ad4957b/steam.csv), copyright Karl Forshaw (2019) and contributors, under the [MIT license](OPENGAMEDB-LICENSE.md). Only titles, Steam app IDs and parseable source dates were imported. The import groups records by app ID and creates store links; it excludes images, descriptions, ratings and game files. This historical index may contain non-game apps and delisted titles, is not an inventory of current Steam availability, overlaps other catalog shelves, and does not refresh hourly. The separate Steam announcement feed retains its existing schedule.
+
+## Fantasy console listings
+
+The shelf indexes factual listing fields (title, platform, date where supplied, ID and source link) from the [Fantasy Console Database](https://github.com/hp7hao/fcdb) release metadata, drawing on the Lexaloffle PICO-8 BBS, the TIC-80 community’s Games category, Pyxel User Examples and PyxelPico. No game files, code, descriptions, screenshots, or other artwork are redistributed. Linked works remain under the rights and terms at their sources. Some entries are demos, examples or ports and may also appear in other catalogs. The lookup is only as current as the latest upstream releases that the refresh has processed.

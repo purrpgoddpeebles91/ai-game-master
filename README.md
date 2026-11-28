@@ -39,3 +39,7 @@ World Catalog now has an **Interactive fiction** shelf containing 15,747 IFDB li
 ### Steam shelf
 
 Open `#world/steam` to search 35,222 distinct Steam app IDs from a pinned OpenGameDB snapshot (July 2026 repository revision). The shelf supports direct store links and local tracker saves. This is a static metadata snapshot, not a current census or count of unique games; some Steam entries can be non-games or unavailable and may overlap other shelves. See `CATALOG-NOTICE.md` for attribution.
+
+### Fantasy consoles
+
+Open `#world/fantasy` for the Fantasy Console Database shelf. Search by the beginning of a title, filter by PICO-8, TIC-80, Pyxel or PyxelPico, and save picks to the local tracker. The initial versions are August–September 2026 releases. The hourly workflow checks the four upstream release digests; changed packages are validated before their metadata is published. If upstream has not published a new release, the catalog stays on the existing snapshot. This is a title-and-link index, not a collection of downloadable cartridges or a count of unique games across catalogs.
