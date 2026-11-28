@@ -1,0 +1,93 @@
+"""Collect public metadata from bounded upstream views; merge by stable source identity."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timezone
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from urllib.parse import urlsplit,urlunsplit,urljoin
+from urllib.request import urlopen,Request
+from xml.etree import ElementTree
+from pathlib import Path
+import hashlib,json,re,sys
+SITE=Path(__file__).resolve().parents[2]
+ARCHIVE=SITE/'catalog'; DATA='window.AGM_CATALOG_CHUNKS.push('; MANIFEST='window.AGM_CATALOG_FILES='
+FEEDS=[('Browser / itch.io','itch.io','https://itch.io/games/newest/platform-web.xml'),('PICO-8','itch.io','https://itch.io/games/newest/free/platform-web/tag-pico-8.xml'),('TIC-80','itch.io','https://itch.io/games/newest/free/platform-web/tag-tic-80.xml'),('WASM-4','itch.io','https://itch.io/games/newest/tag-wasm-4.xml'),('PC / Steam','Steam','https://store.steampowered.com/feeds/newreleases.xml')]
+EMUS={'libretro/RetroArch':'RetroArch','mamedev/mame':'MAME','ares-emulator/ares':'ares','mgba-emu/mgba':'mGBA','dolphin-emu/dolphin':'Dolphin','PCSX2/pcsx2':'PCSX2','PPSSPP/ppsspp':'PPSSPP','RPCS3/rpcs3':'RPCS3','stenzek/duckstation':'DuckStation'}
+
+def get(url):
+ with urlopen(Request(url,headers={'User-Agent':'AI-Game-Master (public metadata index)','Accept':'application/json' if '/repos/' in url else '*/*'}),timeout=16) as r:
+  raw=r.read(2_000_001)
+  if len(raw)>2_000_000: raise ValueError('response exceeded fetch safety budget')
+  return raw.decode('utf8')
+def safe(url,hosts):
+ if url.startswith('http://'):url='https://'+url[7:]
+ u=urlsplit(url)
+ if not any(u.hostname==host or host.startswith('.') and (u.hostname or '').endswith(host) for host in hosts) or u.scheme!='https' or u.username or u.password:return ''
+ return urlunsplit((u.scheme,u.netloc,u.path.rstrip('/'),'',''))
+def row(title,platform,provider,url,date='',detail=''):
+ key=('itch-web:' if provider=='itch.io' else 'steam:' if provider=='Steam' else provider+':')+url
+ return [key,title.strip()[:240],platform,provider,url,date,detail]
+def rss(spec):
+ platform,provider,url=spec
+ out=[]
+ for item in ElementTree.fromstring(get(url)).findall('./channel/item'):
+  title=item.findtext('title','');href=safe(item.findtext('link','').strip(), ['.itch.io'] if provider=='itch.io' else ['store.steampowered.com'])
+  if provider=='Steam':
+   match=re.search(r'https?://store\.steampowered\.com/app/(\d+)(?:/|[\"\'])',item.findtext('description',''))
+   if not match or not title.startswith('Now Available on Steam - '):continue
+   href='https://store.steampowered.com/app/'+match[1];title=title.removeprefix('Now Available on Steam - ')
+  if not href or not title.strip():continue
+  try: date=parsedate_to_datetime(item.findtext('pubDate')).astimezone(timezone.utc).date().isoformat()
+  except (ValueError,TypeError,AttributeError):date=''
+  out.append(row(title,platform,provider,href,date))
+ return out
+class CartParser(HTMLParser):
+ def __init__(self,prefix): super().__init__();self.prefix=prefix;self.path='';self.title='';self.items={}
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs)
+  if tag=='a': self.path=a.get('href',''); self.path=self.path if re.fullmatch(self.prefix,self.path) else '';self.title=''
+  if tag=='img' and self.path and a.get('alt','') not in ('','...'):self.title=a['alt']
+ def handle_endtag(self,tag):
+  if tag=='a' and self.path:
+   self.items.setdefault(self.path,self.title or self.path.split('/')[-1].replace('-',' ').replace('_',' '));self.path='';self.title=''
+def carts(url,platform,regex):
+ p=CartParser(regex);p.feed(get(url))
+ return [row(title,platform,platform,urljoin(url,path)) for path,title in p.items.items()]
+def emulator(repo,name):
+ d=json.loads(get('https://api.github.com/repos/'+repo+'/releases/latest'));u=safe(d.get('html_url',''),['github.com']);tag=d.get('tag_name','')
+ if not u or not tag:return []
+ return [row(f'{name} {tag}','Emulators','GitHub Releases',u,(d.get('published_at') or '')[:10],name)]
+def read(path,pre,suffix):
+ text=path.read_text(); assert text.startswith(pre) and text.rstrip().endswith(suffix),path
+ return json.loads(text[len(pre):].rstrip().removesuffix(suffix))
+def write(path,pre,value,suffix):
+ text=pre+json.dumps(value,ensure_ascii=True,separators=(',',':'))+suffix+'\n'
+ if not path.exists() or path.read_text()!=text:path.write_text(text)
+def bucket(row):return hashlib.sha256(row[0].encode()).hexdigest()[:1]
+def main():
+ ARCHIVE.mkdir(exist_ok=True)
+ legacy=[f for f in ARCHIVE.glob('*.js') if re.fullmatch(r'[0-9a-f]{2}\.js',f.name)]
+ old={r[0]:r for f in legacy for r in read(f,DATA,');')}
+ for f in sorted(ARCHIVE.glob('*.json')):
+  if re.fullmatch(r'[0-9a-f]\.json',f.name):
+   old.update((r[0],r) for r in json.loads(f.read_text()))
+ jobs=[(f[2],rss,(f,)) for f in FEEDS]+[('WASM-4 gallery',carts,('https://wasm4.org/play/','WASM-4 Gallery',r'/play/[a-zA-Z0-9-]+/?')),('TIC-80 recent',carts,('https://tic80.com/play/games/recent','TIC-80 Gallery',r'/dev/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/?'))]+[(repo,emulator,(repo,name)) for repo,name in EMUS.items()]
+ errors=0
+ with ThreadPoolExecutor(max_workers=5) as pool:
+  for (name,_,_),future in zip(jobs,[pool.submit(fn,*a) for _,fn,a in jobs]):
+   try:
+    batch=future.result();
+    if not batch:raise ValueError('upstream returned zero eligible records')
+    for r in batch:
+     prev=old.get(r[0]);
+     if prev and prev[3]=='itch.io' and prev[2]!='Browser / itch.io' and r[2]=='Browser / itch.io':continue
+     old[r[0]]=r
+    print(f'{name}: {len(batch)} valid records seen')
+   except Exception as e: errors+=1;print(f'{name}: {type(e).__name__}: {e}',file=sys.stderr)
+ if errors==len(jobs):raise SystemExit('All upstream sources unavailable; retained snapshot unchanged')
+ groups={}
+ for r in old.values():groups.setdefault(bucket(r),[]).append(r)
+ for k,rows in groups.items():write(ARCHIVE/(k+'.json'),'',sorted(rows),'')
+ write(ARCHIVE/'index.json','',{'count':len(old),'shards':sorted(groups)},'')
+ for f in legacy+[ARCHIVE/'index.js']:f.unlink(missing_ok=True)
+ print(f'{len(old)} cumulative unique source records; {len(jobs)-errors}/{len(jobs)} upstream checks returned records')
+if __name__=='__main__':main()

@@ -1,8 +1,8 @@
-const CACHE='agm-shell-v33';
-const ASSETS=['./','index.html','style.css','app.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json'];
+const CACHE='agm-shell-v46';
+const ASSETS=['./','index.html','style.css','app.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json','magazine.css','magazine-data.js','magazine.js','feedback.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
-  await cache.addAll(ASSETS);
+  await cache.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'})));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

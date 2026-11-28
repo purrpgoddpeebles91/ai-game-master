@@ -1,0 +1,66 @@
+name: Catalog refresh and Pages
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+permissions:
+  contents: read
+concurrency:
+  group: agm-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      publish: ${{ steps.change.outputs.publish }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Collect selected public feeds and retain prior records
+        id: change
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != push ]; then python3 .github/catalog-tools/refresh.py; fi
+          git add -- catalog
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh catalog metadata'
+            git push origin HEAD:gh-pages
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" != schedule ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Assemble only public site files
+        if: steps.change.outputs.publish == 'true'
+        run: |
+          mkdir -p _site
+          for f in *.html *.css *.js *.svg *.png *.webmanifest *.json *.md; do
+            if [ -f "$f" ]; then cp -- "$f" _site/; fi
+          done
+          cp -a catalog _site/
+          test -s _site/index.html
+          test -s _site/catalog/index.json
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.change.outputs.publish == 'true'
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
