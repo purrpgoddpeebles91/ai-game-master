@@ -1,7 +1,7 @@
 'use strict';
 const magazine = (() => {
  const data=window.AGM_MAGAZINE_DATA || {entries:[]};
- const seed=data.entries.map(([id,title,platform,provider,url,date,developer])=>({id,title,platform,provider,url,published:date,category:provider==='Libretro'?'Classic release':'Recent listing',description:developer?`Developer: ${developer}`:'',source:'magazine',tags:[platform,provider],feeds:[]}));
+ const seed=data.entries.map(([id,title,platform,provider,url,date,developer])=>({id,title,platform,provider,url,published:date,category:provider==='Libretro'?'Classic release':platform==='Emulators'?'Emulator release':'Source listing',description:developer&&provider==='Libretro'?`Developer: ${developer}`:'',source:'magazine',tags:[platform,provider],feeds:[]}));
  const byId=new Map(seed.map(e=>[e.id,e]));
  const titles=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
  const classicLabels=new Set(seed.filter(e=>e.provider==='Libretro').map(e=>e.platform));

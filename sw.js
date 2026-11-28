@@ -1,4 +1,4 @@
-const CACHE='agm-shell-v46';
+const CACHE='agm-shell-v46.1';
 const ASSETS=['./','index.html','style.css','app.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json','magazine.css','magazine-data.js','magazine.js','feedback.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
@@ -16,13 +16,14 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url), scope=new URL(self.registration.scope);
   if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
   const relative=url.pathname.slice(scope.pathname.length);
-  if(!ASSETS.includes(relative)&&request.mode!=='navigate')return;
+  const metadata=/^catalog\/(?:index|[0-9a-f])\.json$/.test(relative);
+  if(!ASSETS.includes(relative)&&!metadata&&request.mode!=='navigate')return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     try{
       const response=await fetch(request);
       if(!response.ok)throw new Error('Network response unavailable');
-      if(relative==='snapshot.json'&&response.headers.get('content-type')?.includes('json')){
+      if((metadata||relative==='snapshot.json')&&response.headers.get('content-type')?.includes('json')){
         try{await cache.put(request,response.clone())}catch{}
       }
       return response;
