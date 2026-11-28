@@ -9,6 +9,8 @@ from import_wikidata import key, normalize
 from refresh_world import write
 
 REV = 'd4b634845ad83c7f093e3a3278d5d9c45ad4957b'
+REV = sys.argv[3] if len(sys.argv) == 4 else REV
+assert re.fullmatch(r'[a-f0-9]{40}', REV)
 with Path(sys.argv[1]).open(encoding='utf-8-sig', newline='') as f:
     rows = csv.reader(f, strict=True)
     assert next(rows) == ['title','released','gf_score','metascore','genre','description','cover_art_url','steam_id']

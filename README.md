@@ -38,7 +38,7 @@ World Catalog now has an **Interactive fiction** shelf containing 15,747 IFDB li
 
 ### Steam shelf
 
-Open `#world/steam` to search 35,222 distinct Steam app IDs from a pinned OpenGameDB snapshot (July 2026 repository revision). The shelf supports direct store links and local tracker saves. This is a static metadata snapshot, not a current census or count of unique games; some Steam entries can be non-games or unavailable and may overlap other shelves. See `CATALOG-NOTICE.md` for attribution.
+Open `#world/steam` to search 35,222 distinct Steam app IDs from a pinned OpenGameDB snapshot (July 2026 repository revision). The shelf supports direct store links and local tracker saves. This is a metadata snapshot, not a current census or count of unique games; some Steam entries can be non-games or unavailable and may overlap other shelves. See `CATALOG-NOTICE.md` for attribution.
 
 ### Fantasy consoles
 
@@ -54,4 +54,6 @@ Pick **All shelves** in World Catalog to search Wikidata, IFDB, Steam, fantasy c
 
 In v56, open **World Catalog → All shelves → Catalog update status** to see the latest available manual or automatic refresh report. It distinguishes successful checks, partial results and retained data, and shows the last recorded automatic run separately. Offline copies may show an older report; the timestamp is when the workflow reported, not a promise about catalog freshness or the next scheduled run.
 
-In v57, **World Catalog → Console & PC** searches title/platform groups across 32 OpenGameDB sources, including arcade, handheld, home console, and PC listings. This static shelf also appears in All shelves.
+In v57, **World Catalog → Console & PC** searches title/platform groups across 32 OpenGameDB sources, including arcade, handheld, home console, and PC listings. This shelf also appears in All shelves.
+
+In v58 the scheduled workflow checks the OpenGameDB revision for both Steam and Console & PC, retaining both previous indexes if validation fails. The check is not a scan of Steam itself. The exact source revision is recorded in each shelf’s index.json.

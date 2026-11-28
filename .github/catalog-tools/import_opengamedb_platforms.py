@@ -11,7 +11,10 @@ from import_wikidata import key, normalize
 from refresh_world import write
 
 REV = 'd4b634845ad83c7f093e3a3278d5d9c45ad4957b'
-root, out = map(Path, sys.argv[1:])
+root, out = map(Path, sys.argv[1:3])
+if len(sys.argv) == 4:
+    REV = sys.argv[3]
+assert re.fullmatch(r'[a-f0-9]{40}', REV)
 assert subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'], text=True).strip() == REV
 assert not subprocess.check_output(['git','-C',str(root),'status','--porcelain','--untracked-files=normal']).strip()
 with (root/'names.csv').open(encoding='utf-8-sig', newline='') as f:
@@ -49,7 +52,7 @@ for path in sorted(root.glob('*.csv')):
 shards = defaultdict(list)
 for row in sorted(records.values(), key=lambda r: (normalize(r[1]), r[3][0])):
     shards[key(normalize(row[1]))].append(row)
-assert shards and len(platforms) == 32
+assert shards and len(platforms) >= 32
 (out/'titles').mkdir(parents=True, exist_ok=True)
 for shard, items in shards.items():
     write(out/'titles'/f'{shard}.json', items)
