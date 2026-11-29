@@ -67,6 +67,8 @@ jobs:
         run: python3 .github/catalog-tests/wikidata_series_test.py
       - name: Check source-verified game genres and responsive detail links
         run: python3 .github/catalog-tests/wikidata_genre_test.py
+      - name: Check Wikidata game platform and publication-date facts
+        run: python3 .github/catalog-tests/wikidata_release_facts_test.py
       - name: Check source-aware cross-title lookup
         run: |
           python3 .github/catalog-tests/source_identity_test.py
