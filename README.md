@@ -6,6 +6,10 @@ The site is public. The app is local-first: saved backlog items and catalog impo
 
 On iPhone, open the site in Safari (not inside another app), tap Share → Add to Home Screen, turn on Open as Web App if shown, then tap Add and launch the new icon. To move your local library, download a full library backup on the old device and restore it from Backlog on the new one. Keep a backup before clearing browser data. The web app is separate from a native App Store or TestFlight app. New service-worker releases show an “Update ready · Reload” button; your saved library remains in browser storage when the page reloads.
 
+## v90: game-company references on Wikidata records
+
+Opening a Wikidata game record can now show its listed developer and publisher as links to their Wikidata entries. Those labels are fetched live from Wikidata’s CC0 metadata, limited to the opened record’s company references, and are not copied into a new bulk catalog. If a company is absent, the detail says it is not listed in that record; it does not imply the company is unknown. No gameplay videos or third-party artwork are added. Existing local tracking and backup formats are unchanged.
+
 ## v89: bounded third-party source directory
 
 Open **Browse → Source channels** for the selected metadata indexes and separate link-outs to GAMEYE, IGDB, VGDB, MobyGames, Romhacking.net and Romhack Plaza. These links open each service; they do not import or mirror that service’s full database. The built-in All-source search still queries only the local catalog and its listed public metadata endpoints. MobyGames can be searched there by an external link, but its API/data are not used.
