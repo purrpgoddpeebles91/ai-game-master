@@ -151,3 +151,8 @@ In **New finds**, mark a first-seen listing reviewed and switch between all, unr
 ## v77: cross-source title lookup
 
 Game details now surface exact normalized-title matches from other source records already loaded on the device. Each candidate stays attached to its own provider, category and original link, with inspect and compare actions; nothing is auto-merged. Matching ignores case and punctuation, so a shared title is only a lead—not proof of the same game, edition, platform compatibility or rights. The lookup uses locally loaded records (including saved and first-seen items), not a new web crawl.
+
+
+## v80: collection progress at a glance
+
+Open a collection to see its local status breakdown—To explore, In progress, Completed/read, and On hold—and filter that shelf by status. The all-collections view also shows in-progress and completed counts. Filtering only changes what is shown; it does not edit shelf membership or tracking status. The summaries are based on statuses saved in this browser, keep play and reading data local, and do not import or claim verified activity.
