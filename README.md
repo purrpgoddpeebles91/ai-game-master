@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v99: source-ranked shared-genre discovery
+
+Wikidata game details now surface up to six other directly linked video-game records with overlapping genre claims, ranked by the number of shared genres and linked back to the source query. Matches are metadata-based discovery leads, not editorial recommendations; incomplete community tags can miss suitable games. No game media or files are copied. The app shell cache is versioned to v99.
+
 ## v98: source-linked creative credits
 
 Wikidata game pages now show direct director, composer, producer, designer, and screenwriter claims alongside developer and publisher references. Those people and organizations open a linked gameography; entity pages show and combine the same roles for direct video-game claims. This is community-maintained metadata and may be incomplete. No proprietary database or third-party media is imported. The app shell cache is versioned to v98.
