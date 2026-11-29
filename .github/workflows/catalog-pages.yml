@@ -22,6 +22,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser regression-test dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
       - name: Check the World Catalog merge
         run: python3 .github/catalog-tests/world_refresh_test.py
       - name: Check IFDB snapshot updates
