@@ -156,3 +156,7 @@ Game details now surface exact normalized-title matches from other source record
 ## v80: collection progress at a glance
 
 Open a collection to see its local status breakdown—To explore, In progress, Completed/read, and On hold—and filter that shelf by status. The all-collections view also shows in-progress and completed counts. Filtering only changes what is shown; it does not edit shelf membership or tracking status. The summaries are based on statuses saved in this browser, keep play and reading data local, and do not import or claim verified activity.
+
+## v81: focused shelf exports
+
+Open any collection and choose **Export shelf list** to download a shareable JSON of that shelf’s source-linked listing metadata. The export leaves out your private ratings, notes, taste tags, progress and session journal; it does not copy game files or media, and source license labels remain metadata rather than a rights determination. Existing full-library backup and restore are unchanged.

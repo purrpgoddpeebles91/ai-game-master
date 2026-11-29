@@ -107,6 +107,24 @@ with sync_playwright() as p:
     expect(page.locator('.collectionCard')).to_contain_text('1 listing')
     page.locator('.collectionCard').click()
     expect(page.locator('.collectionItems .tile')).to_have_count(1)
+    expect(page.get_by_role('button', name='Export shelf list')).to_be_visible()
+    expect(page.locator('.collectionHero')).to_contain_text('private ratings, notes, taste tags, play status and session log stay out')
+    before_shelf=page.evaluate("JSON.stringify({shelf:localStorage.getItem('agm:shelf'),collections:localStorage.getItem('agm:collections'),sessions:localStorage.getItem('agm:sessions')})")
+    with page.expect_download() as shelf_download_info:
+        page.get_by_role('button', name='Export shelf list').click()
+    shelf_export=json.loads(Path(shelf_download_info.value.path()).read_bytes())
+    assert shelf_export['schema']=='ai-game-master-shelf' and shelf_export['version']==1
+    assert shelf_export['collection']['name']=='Fantasy consoles' and len(shelf_export['entries'])==1
+    exported=shelf_export['entries'][0]
+    assert exported['title']=='TIC-80' and exported['url']==entry['url'] and exported['source']
+    assert not any(key in exported for key in ('personalRating','personalNote','personalTags','playStatus','sessions'))
+    after_shelf=page.evaluate("JSON.stringify({shelf:localStorage.getItem('agm:shelf'),collections:localStorage.getItem('agm:collections'),sessions:localStorage.getItem('agm:sessions')})")
+    assert after_shelf==before_shelf
+    for width in (320,390,768):
+        page.set_viewport_size({'width':width,'height':844})
+        overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
+        assert not overflow, f'collection detail horizontal overflow at {width}px: {page.evaluate("[document.documentElement.scrollWidth,window.innerWidth]")}'
+    page.set_viewport_size({'width':390,'height':844})
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('.collectionItems .tile')).to_have_count(1)
 
