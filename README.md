@@ -128,3 +128,8 @@ Open a listing’s detail card to add your own 1–5 rating and a short note. Sa
 ## v74: your own discovery tags
 
 On a listing’s detail card, add up to 12 short, comma-separated personal tags such as “cozy” or “puzzle.” They stay separate from indexed source tags and are stored only in this browser; they travel with the existing full-library backup. **Next up** uses them as explicit preference signals alongside source metadata, ratings and local progress. They do not alter the published catalog or get uploaded.
+
+
+## v75: avoid tags in your shortlist
+
+On any saved listing, add up to 12 personal tags to avoid in future **Next up** suggestions. These private tags stay separate from source metadata, travel with the existing full-library backup, and exclude only loaded listings with an exact matching metadata tag. This is a narrow preference filter—not a content or safety filter—and does not change the published catalog.

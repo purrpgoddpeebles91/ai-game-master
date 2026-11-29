@@ -12,22 +12,29 @@ assert "id==='nextUpQuery'" in source and "data-next-up-more" in source
 assert 'nextUpCache=null' in source and "'shelf','sessions','local'" in source
 assert 'function saveNextUpShelf(form)' in source and 'data-next-up-more' in source
 assert 'function personalFields(raw)' in source and 'data-personal-entry' in source
-assert 'personalRating' in source and 'personalNote' in source and 'personalTags' in source and 'personalByUrl' in source
+assert 'personalRating' in source and 'personalNote' in source and 'personalTags' in source and 'personalAvoidTags' in source and 'personalByUrl' in source
 assert 'function normalizePersonalTags(raw)' in source
+assert 'function nextUpAvoidTags()' in source and 'nextUpAvoidTags()' in function
 assert 'normalizePersonalTags(e.personalTags)' in function
+assert 'avoidTags.has(tag)' in function
+assert 'Tags to avoid in future picks' in source and 'Exact metadata-tag matches only' in source
 assert 'ratingFactor' in function
 assert 'nothing is removed' in source
+avoid_helper = source[source.index('function nextUpAvoidTags(){'):source.index('\nfunction nextUpRows(){')]
+personal_fields = source[source.index('function personalFields(raw){'):source.index('\nfunction localEntry(')]
+normalize = source[source.index('function normalizePersonalTags(raw){'):source.index('\nfunction personalFields(raw){')]
 helper_start = source.index('function addNextUpToCollection(')
 helper_end = source.index('\nfunction saveNextUpShelf(', helper_start)
 collection_helper = source[helper_start:helper_end]
 
 node_test = r'''const vm=require('vm'),assert=require('assert');
-const fn=process.env.NEXT_UP_FN;
+const fn=process.env.NEXT_UP_FN,avoidFn=process.env.NEXT_UP_AVOID_FN,normalizeFn=process.env.NEXT_UP_NORMALIZE_FN,personalFieldsFn=process.env.NEXT_UP_PERSONAL_FIELDS_FN;
+function norm(raw){return vm.runInNewContext(normalizeFn+'; normalizePersonalTags',{})(raw)}
 function rank({shelf,sessions=[],entries}){
  const context={shelf,sessions,playStates:{want:'To explore',playing:'In progress',finished:'Completed',paused:'On hold'},
-  isPublication:e=>/^Gaming (?:magazine|comics)/i.test(e?.category||''),normalizePersonalTags:e=>Array.isArray(e)?e.filter(Boolean).map(t=>t.toLowerCase()):[],https:u=>typeof u==='string'&&u.startsWith('https:')?u:'',
+  isPublication:e=>/^Gaming (?:magazine|comics)/i.test(e?.category||''),normalizePersonalTags:norm,https:u=>typeof u==='string'&&u.startsWith('https:')?u:'',
   all:()=>entries,nextUpCache:null};
- return vm.runInNewContext(fn+'\nnextUpRows()',context);
+ return vm.runInNewContext(avoidFn+'\n'+fn+'\nnextUpRows()',context);
 }
 const saved={id:'saved-1',title:'Space Quest',url:'https://games.test/saved',category:'Game',tags:['space','adventure'],playStatus:'playing'};
 const best={id:'match',title:'Space Adventure',url:'https://games.test/match',category:'Game',tags:['space','adventure']};
@@ -59,6 +66,18 @@ const explicitRows=rank({shelf:{[explicit.id]:explicit},entries:[explicitPick]})
 assert.equal(explicitRows.length,1,'a user-authored preference tag matches a loaded listing');
 assert(explicitRows[0].shared.some(t=>t.tag==='puzzle'));
 assert(!explicitRows[0].shared.some(t=>t.tag==='source-tag'),'source tags remain distinct from user-authored personal tags');
+const avoiding={...explicit,personalAvoidTags:['  Horror  ','Long sessions','horror']};
+const avoidedBySource={id:'avoid-source',title:'Avoid source match',url:'https://games.test/avoid-source',category:'Utility',tags:['horror','puzzle']};
+const avoidedByPersonal={id:'avoid-personal',title:'Avoid personal match',url:'https://games.test/avoid-personal',category:'Utility',tags:['long sessions']};
+const allowedMatch={id:'allowed-match',title:'Allowed match',url:'https://games.test/allowed-match',category:'Utility',tags:['puzzle']};
+const avoidRows=rank({shelf:{[avoiding.id]:avoiding},entries:[avoidedBySource,avoidedByPersonal,allowedMatch]});
+assert.deepEqual(avoidRows.map(x=>x.item.id),['allowed-match'],'exact avoid-tag matches suppress otherwise matching candidates without suppressing adjacent tags');
+assert.deepEqual(vm.runInNewContext(normalizeFn+'\n'+avoidFn+'; nextUpAvoidTags()', {shelf:{[avoiding.id]:avoiding}}),['horror','long sessions'],'private avoid tags are normalized, deduplicated and aggregated from the local shelf');
+const normalizePersonal=vm.runInNewContext(normalizeFn+'; normalizePersonalTags',{});
+assert.deepEqual(normalizePersonal(' Horror, horror,  Long sessions '),['horror','long sessions']);
+const readFields=vm.runInNewContext(normalizeFn+'\n'+personalFieldsFn+'; personalFields',{normalizePersonalTags:normalizePersonal});
+assert.deepEqual(readFields({personalTags:'cozy',personalAvoidTags:'horror'}),{personalTags:['cozy'],personalAvoidTags:['horror']},'new personal fields are independently restored');
+assert.deepEqual(readFields({personalTags:['cozy']}),{personalTags:['cozy']},'legacy backups without avoid tags remain valid');
 const neutral=rank({shelf:{[love.id]:{...love,personalRating:null},[dislike.id]:{...dislike,personalRating:null}},entries:[favoritePick,dislikedPick]});
 assert.equal(neutral[0].item.id,'disliked-pick','unrated entries keep neutral legacy weighting and deterministic title order');
 const collectionFn=process.env.NEXT_UP_COLLECTION_FN;
@@ -80,5 +99,8 @@ assert.equal(vm.runInNewContext(collectionFn+'; addNextUpToCollection', {shelf:{
 console.log('Next up ranking, exclusions, progress weighting, local shelf creation, merge safety and limits passed');'''
 import os
 os.environ['NEXT_UP_FN'] = function
+os.environ['NEXT_UP_AVOID_FN'] = avoid_helper
+os.environ['NEXT_UP_NORMALIZE_FN'] = normalize
+os.environ['NEXT_UP_PERSONAL_FIELDS_FN'] = personal_fields
 os.environ['NEXT_UP_COLLECTION_FN'] = collection_helper
 subprocess.run(['node', '-e', node_test], cwd=root, env=os.environ, check=True)
