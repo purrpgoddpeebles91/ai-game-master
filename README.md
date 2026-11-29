@@ -66,6 +66,10 @@ In v58 the scheduled workflow checks the OpenGameDB revision for both Steam and 
 
 The [MAME software shelf](https://purrpgoddpeebles91.github.io/ai-game-master/#world/mame) searches the pinned CC0 preservation snapshot; choose a software list to narrow the results. The records include software and variants, not just games. They are also found via All shelves.
 
+## v79: resilient paged platform browsing
+
+If a cached Wikidata index predates its per-platform totals, platform browsing now continues by reading the selected platform’s bounded 400-record pages and stops on the final short page. This avoids treating a temporarily stale index as a failed catalog; counts become exact once the final page is reached. It still shows only selected-source metadata and never implies compatibility or mirrors game/media files.
+
 ## Browse Wikidata listings by platform (v78)
 
 On the Wikidata shelf, choose a platform without typing a title to browse its indexed game records. Results are sorted by source-recorded date and loaded in small visible batches; browsing fetches a page of up to 400 records for the selected platform, with more pages fetched only as you continue. Release dates and platform associations are Wikidata metadata, not compatibility verification. This does not change or merge the local library.

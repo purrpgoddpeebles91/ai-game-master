@@ -26,9 +26,9 @@ const worldCatalog = (() => {
   const deck=$('#worldDeck');if(!deck)return;
   const offset=deck.childElementCount;
   deck.insertAdjacentHTML('beforeend',rows.slice(offset,limit).map((e,i)=>magazine.registerTile(e,i+offset)).join(''));
-  const summary=platformBrowseState?`${platformBrowseState.total.toLocaleString()} Wikidata platform records · showing ${deck.childElementCount.toLocaleString()}`:rows.length?`${rows.length.toLocaleString()} ${allStatus?'source matches':'matches'} · showing ${deck.childElementCount.toLocaleString()}`:(allStatus?'No matches in the sources that loaded.':'No matching titles in this catalog.');
+  const summary=platformBrowseState?`${Number.isSafeInteger(platformBrowseState.total)?platformBrowseState.total.toLocaleString()+' ':''}Wikidata platform records · showing ${deck.childElementCount.toLocaleString()}`:rows.length?`${rows.length.toLocaleString()} ${allStatus?'source matches':'matches'} · showing ${deck.childElementCount.toLocaleString()}`:(allStatus?'No matches in the sources that loaded.':'No matching titles in this catalog.');
   $('#worldCount').textContent=summary+(allStatus?.missing.length?` · unavailable: ${allStatus.missing.join(', ')}`:'');
-  $('#worldMore').hidden=platformBrowseState?deck.childElementCount>=platformBrowseState.total:limit>=rows.length;
+  $('#worldMore').hidden=platformBrowseState?(Number.isSafeInteger(platformBrowseState.total)?deck.childElementCount>=platformBrowseState.total:(!platformBrowseState.hasMore&&deck.childElementCount>=rows.length)):limit>=rows.length;
  }
  function worldRecord([id,title,date,platforms],meta){
   const platformLabels=platforms.map(p=>meta.platforms[p]).filter(Boolean);
@@ -81,8 +81,7 @@ const worldCatalog = (() => {
     rows=list;
     if(!q&&source==='world'&&platform){
      const meta=await index(source), total=meta.platformCounts?.[platform];
-     if(!Number.isSafeInteger(total)||total<list.length)throw Error('Platform count unavailable');
-     platformBrowseState={platform,total,nextPage:1};
+     platformBrowseState={platform,total:Number.isSafeInteger(total)&&total>=list.length?total:null,nextPage:1,hasMore:list.length===400};
     }
    }
    if(!q&&!platformBrowseState)rows.sort((a,b)=>String(b.published||'').localeCompare(String(a.published||''))||a.title.localeCompare(b.title));
@@ -144,10 +143,10 @@ const worldCatalog = (() => {
    const button=$('#worldMore'); if(button.disabled)return;
    button.disabled=true;
    try{
-    if(platformBrowseState&&limit>=rows.length&&rows.length<platformBrowseState.total){
+    if(platformBrowseState&&limit>=rows.length&&(Number.isSafeInteger(platformBrowseState.total)?rows.length<platformBrowseState.total:platformBrowseState.hasMore)){
      const browse=platformBrowseState, meta=await index('world'), page=await read('world',`platforms/${browse.platform}/${String(browse.nextPage).padStart(4,'0')}.json`);
-     if(!Array.isArray(page)||page.length!==Math.min(400,browse.total-rows.length))throw Error('Platform page is invalid');
-     rows.push(...page.map(row=>worldRecord(row,meta)));browse.nextPage++;
+     if(!Array.isArray(page)||page.length>400||browse.nextPage>999)throw Error('Platform page is invalid');
+     rows.push(...page.map(row=>worldRecord(row,meta)));browse.nextPage++;browse.hasMore=page.length===400;if(!browse.hasMore)browse.total=rows.length;
     }
     limit+=18;draw();
    }catch{ $('#worldCount').textContent='More platform records aren’t available right now. Your loaded results are still here.'; }
