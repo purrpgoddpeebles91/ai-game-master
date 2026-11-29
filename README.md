@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v105: browse games linked to listed awards
+
+Wikidata-backed game details now show up to eight direct award-received (P166) claims, with source links and an in-app page of up to 100 video-game records directly linked to a selected award. This is community-entered metadata, not a complete award history or independent confirmation of an award outcome; missing claims do not establish that no award exists. The feature uses Wikidata CC0 metadata only, adds no artwork or game files, and does not change local saves, collection data, or backup formats. The installed app shell is versioned to v105.
+
 ## v104: browse games by listed mode
 
 Wikidata game details now show up to eight direct game-mode claims (P404), each linking to a page of up to 100 game records directly linked to that mode. The page labels this as community metadata, not proof of online availability, compatibility, or complete coverage. Missing claims do not establish a game lacks a mode. No third-party game database or media files are copied; the app shell cache is versioned to v104.
