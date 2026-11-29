@@ -6,6 +6,12 @@ The site is public. The app is local-first: saved backlog items and catalog impo
 
 On iPhone, open the site in Safari (not inside another app), tap Share → Add to Home Screen, turn on Open as Web App if shown, then tap Add and launch the new icon. To move your local library, download a full library backup on the old device and restore it from Backlog on the new one. Keep a backup before clearing browser data. The web app is separate from a native App Store or TestFlight app. New service-worker releases show an “Update ready · Reload” button; your saved library remains in browser storage when the page reloads.
 
+## v89: bounded third-party source directory
+
+Open **Browse → Source channels** for the selected metadata indexes and separate link-outs to GAMEYE, IGDB, VGDB, MobyGames, Romhacking.net and Romhack Plaza. These links open each service; they do not import or mirror that service’s full database. The built-in All-source search still queries only the local catalog and its listed public metadata endpoints. MobyGames can be searched there by an external link, but its API/data are not used.
+
+IGDB needs confidential OAuth credentials and a server-side integration; none is present in this static Pages client. Romhack Plaza documents search endpoints but requires an API key; no key is wired in. GAMEYE, VGDB and Romhacking.net remain manual links because public API/reuse rights were not established in this review. ROMSFUN is explicitly excluded: no safe public API or reuse permission was established, and the service advertises ROM/ISO downloads. The directory does not copy ROMs, patches, artwork, videos, reviews or third-party database records; each source’s own terms and media rights still apply.
+
 ## Magazine release (v46)
 
 Swipe through the feed or use Previous/Next, filter by title and platform, and set each game’s status. The bundled classic index and initial release-feed snapshot work offline. When online the app loads the accumulated metadata index published alongside the website. The catalog covers selected indexes, not every platform or game. See [catalog credits](CATALOG-NOTICE.md).
