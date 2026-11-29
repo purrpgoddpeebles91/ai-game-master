@@ -29,6 +29,9 @@ const result=c.importShelfArchive(JSON.stringify({schema:'ai-game-master-shelf',
 assert.equal(result.name,'Favorites (imported 2)');
 assert.equal(result.entries,2);
 assert.deepEqual(c.collections[1].items,['known','local:https://another.example/game']);
+assert.equal(c.shelf['local:https://another.example/game'].title,'New link');
+assert(!Object.hasOwn(c.shelf['local:https://another.example/game'],'personalRating'));
+assert(!Object.hasOwn(c.shelf['local:https://another.example/game'],'personalTags'));
 assert.equal(c.shelf.keep.personalNote,'private note');
 assert(!Object.hasOwn(c.shelf.known,'personalNote'));
 assert(!Object.hasOwn(c.local[0],'personalTags'));
