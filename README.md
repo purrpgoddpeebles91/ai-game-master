@@ -164,3 +164,7 @@ Open any collection and choose **Export shelf list** to download a shareable JSO
 ## v82: import a shared shelf
 
 In **Collections**, choose **Import shared shelf JSON** to bring in a shelf exported by this app. It creates a new shelf and adds its source-linked listing metadata to your local library, matching already-loaded records by exact URL and keeping unmatched links as local imports with their source attribution. The importer ignores private ratings, notes, taste and avoid tags, progress, and session history; it does not download game files or media or change existing shelves. It accepts only this app’s versioned shelf export, up to 5 MB, and does not merge a share into an existing shelf. Source license labels remain metadata, not a rights determination.
+
+## v83: release-year range for Wikidata
+
+World Catalog adds optional “Year from” and “Year to” filters based only on release years recorded in its Wikidata metadata. Activating a range omits undated entries; on platform browsing, the count and filter apply to records loaded so far as additional pages are browsed, not the entire platform catalog. Platform links remain source statements, not compatibility verification, and no game files or media are copied.

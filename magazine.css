@@ -77,3 +77,9 @@ body .top .club-section-grid a{min-height:40px;display:flex;align-items:center;g
 #app .machine[data-skin] .peg,#app .machine[data-skin] .chip{background:var(--skin-accent,var(--accent))}
 #app .machine[data-skin] .pegslots{color:var(--skin-screen,#fff)}
 #app .machine[data-skin^="pixel-"] .conceptScreen,#app .machine[data-skin^="crt-"] .conceptScreen{background:repeating-linear-gradient(0deg,transparent 0 3px,#07100c33 3px 4px),radial-gradient(ellipse at 48% 40%,var(--skin-screen,#d3ffc4),color-mix(in srgb,var(--skin-screen,#d3ffc4) 58%,#19221e))}
+
+/* Source-recorded year filters fit the catalog toolbar at touch widths. */
+#worldSearch .world-year{display:flex;flex:0 1 8rem;flex-direction:column;gap:.15rem;min-width:6.5rem;color:#c6cabc;font-size:.78rem;font-weight:700}
+#worldSearch .world-year input{width:100%;min-height:42px;padding:.5rem .55rem;border:1px solid #616e53;border-radius:.35rem;background:#181e17;color:var(--ink)}
+#worldSearch .world-year-note{max-width:78ch;font-size:.82rem;line-height:1.45}
+@media(max-width:420px){#worldSearch .world-year{flex:1 1 7rem}}
