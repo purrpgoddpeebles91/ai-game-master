@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from import_wikidata import key, normalize
+from platform_index import build_platform_index
 
 ENDPOINT = 'https://query-next.wikidata.org/sparql'
 AGENT = 'AIGameMasterCatalogBot/1.0 (https://github.com/purrpgoddpeebles91/ai-game-master; World Catalog metadata)'
@@ -169,8 +170,9 @@ def refresh(root, state, now, query):
     inserted = sum(q not in originals for q in records)
     updated = sum(q in originals and originals[q] != row for q,row in records.items())
     label_changed = bool(unknown) and labels != json.loads(index.read_text())['platforms']
-    if inserted or updated or label_changed:
-        originals.update(records)
+    data_changed = bool(inserted or updated or label_changed)
+    originals.update(records)
+    if data_changed:
         shards = defaultdict(list)
         for row in sorted(originals.values(), key=lambda r:(normalize(r[1]), r[0])):
             shards[key(normalize(row[1]))].append(row)
@@ -179,8 +181,23 @@ def refresh(root, state, now, query):
         for name, rows in shards.items():
             if rows != originals_by_key.get(name):
                 write(root / 'titles' / f'{name}.json', rows)
-        meta.update(count=len(originals), keys=sorted(shards), platforms=dict(sorted(labels.items())),
+    expected_counts = defaultdict(int)
+    for row in originals.values():
+        for platform in set(row[3]):
+            expected_counts[platform] += 1
+    platform_dir = root / 'platforms'
+    index_missing = (meta.get('platformCounts') != dict(sorted(expected_counts.items())) or
+                     any(not (platform_dir / platform / f'{page:04d}.json').is_file()
+                         for platform, count in expected_counts.items()
+                         for page in range((count + 399) // 400)))
+    if data_changed or index_missing:
+        platform_counts = build_platform_index(root, originals.values())
+        if platform_counts != dict(sorted(expected_counts.items())):
+            raise ValueError('Generated platform counts do not match the source records')
+        meta.update(count=len(originals), platforms=dict(sorted(labels.items())), platformCounts=platform_counts,
                     latestEditWindowEnd=iso(end), incrementalSource=ENDPOINT)
+        if data_changed:
+            meta['keys'] = sorted({key(normalize(row[1])) for row in originals.values()})
         write(index, meta)
     # All source requests and data validation have succeeded. Cursor and catalog commit together.
     write(state, {'cursor': iso(end)})

@@ -26,7 +26,7 @@ Scope is intentionally limited to configured public feeds, galleries, release en
 
 ### World Catalog (v48)
 
-Open **World catalog** and type the beginning of a game title, such as `Super Mario`. Filter by a linked platform, swipe through the results, and add picks to the existing on-device tracker. The October 30, 2026 JST Wikidata snapshot supplies 174,950 named metadata records, associated with 664 distinct platform identifiers across the records that have platform data. The same scheduled job now also adds or updates World Catalog records from Wikidata edits, without dropping existing QIDs. It backfills bounded windows, starting on the original snapshot query date. The app displays the last edit window that changed the index. **New listings** still refreshes separately. Neither catalog is a complete list of games or platforms. See [catalog credits and rebuild instructions](CATALOG-NOTICE.md).
+Open **World catalog** and type the beginning of a game title, such as `Super Mario`. Filter by a linked platform, swipe through the results, and add picks to the existing on-device tracker. The October 30, 2026 JST Wikidata snapshot began with 174,950 named metadata records; the packaged catalog currently contains 177,658 records associated with 667 distinct platform identifiers across records that have platform data. The same scheduled job now also adds or updates World Catalog records from Wikidata edits, without dropping existing QIDs. It backfills bounded windows, starting on the original snapshot query date. The app displays the last edit window that changed the index. **New listings** still refreshes separately. Neither catalog is a complete list of games or platforms. See [catalog credits and rebuild instructions](CATALOG-NOTICE.md).
 
 Run the browser smoke test with Playwright 1.51 and its Chromium installed: `python3 .github/catalog-tests/world_browser_smoke.py`. For a live check, pass the site URL with a trailing slash.
 
@@ -65,6 +65,10 @@ In v57, **World Catalog → Console & PC** searches title/platform groups across
 In v58 the scheduled workflow checks the OpenGameDB revision for both Steam and Console & PC, retaining both previous indexes if validation fails. The check is not a scan of Steam itself. The exact source revision is recorded in each shelf’s index.json.
 
 The [MAME software shelf](https://purrpgoddpeebles91.github.io/ai-game-master/#world/mame) searches the pinned CC0 preservation snapshot; choose a software list to narrow the results. The records include software and variants, not just games. They are also found via All shelves.
+
+## Browse Wikidata listings by platform (v78)
+
+On the Wikidata shelf, choose a platform without typing a title to browse its indexed game records. Results are sorted by source-recorded date and loaded in small visible batches; browsing fetches a page of up to 400 records for the selected platform, with more pages fetched only as you continue. Release dates and platform associations are Wikidata metadata, not compatibility verification. This does not change or merge the local library.
 
 ## MAME preservation shelf (v59)
 

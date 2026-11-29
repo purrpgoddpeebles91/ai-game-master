@@ -10,6 +10,8 @@ from collections import defaultdict
 from pathlib import Path
 from zipfile import ZipFile
 
+from platform_index import build_platform_index
+
 SHA = '5f4a04d37a0ab5fdefef942db8631c82ad5021b37e092fd9f5d3d45b6c0f2648'
 URL = 'https://www.kaggle.com/datasets/kaitoland/wikidata-video-games-catalog'
 
@@ -50,7 +52,8 @@ def build(archive, out):
             old.unlink()
     for k,v in shards.items():
         write(out/'titles'/f'{k}.json', v)
-    write(out/'index.json',{'count':len(games),'platforms':{k:platforms[k] for k in sorted(used)},'keys':sorted(shards),'date':'2026-10-30','dateZone':'JST','source':URL,'license':'CC0-1.0','typedAs':'Q7889','archiveSHA256':SHA})
+    platform_counts = build_platform_index(out, games.values())
+    write(out/'index.json',{'count':len(games),'platforms':{k:platforms[k] for k in sorted(used)},'platformCounts':platform_counts,'keys':sorted(shards),'date':'2026-10-30','dateZone':'JST','source':URL,'license':'CC0-1.0','typedAs':'Q7889','archiveSHA256':SHA})
     print(f'{len(games)} records / {len(used)} linked platform IDs / {len(shards)} title shards / max shard {max(p.stat().st_size for p in (out/"titles").glob("*.json")):,} bytes')
 
 if __name__=='__main__':
