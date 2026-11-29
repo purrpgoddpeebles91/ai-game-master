@@ -44,8 +44,8 @@ assert 'MobyGames API calls' in app and 'external database' in app.lower()
 assert not any(x in app for x in ('api.mobygames.com','api.igdb.com','api.rawg.io','api.romhackplaza.org'))
 
 # Ensure the released JavaScript and service worker are cache-busted together.
-assert 'app.js?v=91' in index
-assert 'pwa.js?v=91' in index
-assert "register('sw.js?v=91'" in pwa
-assert "const CACHE='agm-shell-v91'" in sw
-print('PASS: bounded named source directory; manual/blocked sources are labeled, no unauthorized API or ROM import, v91 assets are cache-busted.')
+assert 'app.js?v=92' in index
+assert 'pwa.js?v=92' in index
+assert "register('sw.js?v=92'" in pwa
+assert "const CACHE='agm-shell-v92'" in sw
+print('PASS: bounded named source directory; manual/blocked sources are labeled, no unauthorized API or ROM import, v92 assets are cache-busted.')

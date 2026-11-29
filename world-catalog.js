@@ -261,5 +261,13 @@ const worldCatalog = (() => {
    if(!event.target.matches('[data-issue-track]')||!$('#worldTracking')||$('#worldTracking').value==='all')return;
    const deck=$('#worldDeck');deck.replaceChildren();limit=18;draw();
   });
- return {show};
+ async function platformIndex(){
+  const meta=await index('world');
+  const labels=meta.platforms&&typeof meta.platforms==='object'?meta.platforms:{};
+  const counts=meta.platformCounts&&typeof meta.platformCounts==='object'?meta.platformCounts:{};
+  const items=Object.entries(labels).filter(([qid,label])=>/^Q[1-9][0-9]*$/.test(qid)&&typeof label==='string'&&label.trim()).map(([qid,label])=>({id:qid,label:label.trim(),count:Number.isSafeInteger(counts[qid])&&counts[qid]>=0?counts[qid]:null}));
+  const snapshot=typeof meta.latestEditWindowEnd==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(meta.latestEditWindowEnd)?meta.latestEditWindowEnd.slice(0,10):typeof meta.date==='string'?meta.date:'';
+  return {items,totalGames:Number.isSafeInteger(meta.count)?meta.count:null,snapshot};
+ }
+ return {show,platformIndex};
 })();

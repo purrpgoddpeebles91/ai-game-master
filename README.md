@@ -6,6 +6,10 @@ The site is public. The app is local-first: saved backlog items and catalog impo
 
 On iPhone, open the site in Safari (not inside another app), tap Share → Add to Home Screen, turn on Open as Web App if shown, then tap Add and launch the new icon. To move your local library, download a full library backup on the old device and restore it from Backlog on the new one. Keep a backup before clearing browser data. The web app is separate from a native App Store or TestFlight app. New service-worker releases show an “Update ready · Reload” button; your saved library remains in browser storage when the page reloads.
 
+## v92: browse a source-linked platform index
+
+The new Platforms page makes the existing Wikidata snapshot’s platform labels directly searchable and sortable by linked-record count, with deep links into the existing platform-filtered title browser. Counts remain snapshot metadata—not compatibility checks or complete release totals. Existing game browsing, local tracker and backup behavior are unchanged.
+
 ## v91: browse games linked to a developer or publisher
 
 On a Wikidata game’s details, select a listed developer or publisher to open an in-app entity page. ProbyGames fetches that entity’s English label/description and queries up to 50 Wikidata claim rows for directly typed video games, then combines duplicate developer/publisher roles per title. Results keep their Wikidata links and can be opened, compared, or saved into the existing local library format. This is a bounded, live view—not a bulk import or complete gameography; missing or indirect credits can be absent. An “Open full query” link leads to Wikidata Query Service. No game media is copied.
