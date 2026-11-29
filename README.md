@@ -138,3 +138,8 @@ On any saved listing, add up to 12 personal tags to avoid in future **Next up** 
 ## v76: triage first-seen listings
 
 In **New finds**, mark a first-seen listing reviewed and switch between all, unreviewed and reviewed items. Review marks are private, stored on this device, separate from source records, and included in the full library backup so they merge onto another device. The retained source log is unchanged; it still contains metadata and original links from configured sources only.
+
+
+## v77: cross-source title lookup
+
+Game details now surface exact normalized-title matches from other source records already loaded on the device. Each candidate stays attached to its own provider, category and original link, with inspect and compare actions; nothing is auto-merged. Matching ignores case and punctuation, so a shared title is only a lead—not proof of the same game, edition, platform compatibility or rights. The lookup uses locally loaded records (including saved and first-seen items), not a new web crawl.
