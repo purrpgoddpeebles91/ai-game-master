@@ -6,6 +6,10 @@ The site is public. The app is local-first: saved backlog items and catalog impo
 
 On iPhone, open the site in Safari (not inside another app), tap Share → Add to Home Screen, turn on Open as Web App if shown, then tap Add and launch the new icon. To move your local library, download a full library backup on the old device and restore it from Backlog on the new one. Keep a backup before clearing browser data. The web app is separate from a native App Store or TestFlight app. New service-worker releases show an “Update ready · Reload” button; your saved library remains in browser storage when the page reloads.
 
+## v95: keep unlabeled game records visible
+
+Wikidata genre results now retain linked game records without English labels, using the record ID when a title is missing and explaining the missing metadata. The app shell cache is versioned to v95.
+
 ## v94: source-linked game-genre browser
 
 Browse → Game genres searches Wikidata and verifies each proposed result is directly typed as a video-game genre before showing it. Open a genre to query up to 100 video-game records with a direct Wikidata genre link; the app also shows listed genre links on Wikidata game details. These are live contributor-maintained metadata queries, not a complete catalog import, and missing or different genre statements can omit titles. Search and browse keep Wikidata source links and CC0 metadata attribution; no artwork, videos, ROMs or game files are copied. Existing local tracker IDs, collection data and backup structure remain unchanged.

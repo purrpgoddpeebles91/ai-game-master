@@ -15,8 +15,9 @@ checks={
  'genre results preserve Wikidata source labels and CC0 metadata': "provider:'Wikidata · CC0'" in app and "license:'CC0 metadata'" in app and 'Open full query' in app,
  'game details expose linked genres while preserving series links': 'getWikidataGameGenres' in app and 'data-wikidata-genre-retry' in app and 'href="#genres/${H(item.id)}"' in app and 'data-wikidata-series-retry' in app,
  'linked genre records use existing stable Wikidata game identifiers': "id:`wikidata:${id}`" in app and 'wikidataGenreEntries.find' in app,
+ 'records without English labels remain discoverable with an honest fallback': 'English title unavailable; showing Wikidata ID' in app and 'No English title or description is listed' in app,
  'metadata page explicitly avoids copying artwork, video and game files': 'does not copy third-party artwork, videos or game files' in app,
- 'new cache generation invalidates old app shell': 'style.css?v=94' in html and 'app.js?v=94' in html and "register('sw.js?v=94'" in pwa and "const CACHE='agm-shell-v94'" in sw,
+ 'new cache generation invalidates old app shell': 'style.css?v=95' in html and 'app.js?v=95' in html and "register('sw.js?v=95'" in pwa and "const CACHE='agm-shell-v95'" in sw,
  'genre smoke test is part of deployment CI': 'wikidata_genre_test.py' in workflow,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)
@@ -47,6 +48,10 @@ with sync_playwright() as p:
        entities[qid]={'labels':{'en':{'value':'role-playing video game'}},'descriptions':{'en':{'value':'video game genre'}},'claims':{'P31':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q659563'}}}}]}}
       elif qid=='Q900':
        entities[qid]={'labels':{'en':{'value':'Example RPG'}},'descriptions':{'en':{'value':'an example role-playing game'}}}
+      elif qid=='Q901':
+       entities[qid]={'descriptions':{'en':{'value':'a game with untranslated title'}}}
+      elif qid=='Q902':
+       entities[qid]={}
       else:
        entities[qid]={'labels':{'en':{'value':'Example RPG'}},'claims':{'P31':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q7889'}}}}]}}
      payload={'entities':entities}
@@ -63,7 +68,7 @@ with sync_playwright() as p:
     query=parse_qs(urlparse(route.request.url).query).get('query',[''])[0]
     bindings=[]
     if 'wdt:P136' in query:
-     bindings=[{'game':{'value':'http://www.wikidata.org/entity/Q900'},'gameLabel':{'value':'Q900'}}]
+     bindings=[{'game':{'value':'http://www.wikidata.org/entity/Q900'},'gameLabel':{'value':'Q900'}},{'game':{'value':'http://www.wikidata.org/entity/Q901'},'gameLabel':{'value':'Q901'}},{'game':{'value':'http://www.wikidata.org/entity/Q902'},'gameLabel':{'value':'Q902'}}]
     result={'head':{'vars':['game','gameLabel']},'results':{'bindings':bindings}}
     route.fulfill(status=200,headers={'access-control-allow-origin':'*','content-type':'application/sparql-results+json'},body=json.dumps(result))
    page.route('https://www.wikidata.org/**',mock_wikidata)
@@ -76,8 +81,11 @@ with sync_playwright() as p:
    assert page.get_by_role('heading',name='Example RPG').count()==0,'non-genre game result must be filtered out'
    page.get_by_role('button',name='Browse linked games').click()
    expect(page.locator('#wikidataGenreGames')).to_contain_text('Example RPG')
+   expect(page.locator('#wikidataGenreGames')).to_contain_text('Q901')
+   expect(page.locator('#wikidataGenreGames article').filter(has_text='Q901')).to_contain_text('English title unavailable; showing Wikidata ID Q901.')
+   expect(page.locator('#wikidataGenreGames article').filter(has_text='Q902')).to_contain_text('No English title or description is listed')
+   assert page.locator('#wikidataGenreGames article').count()==3
    expect(page.locator('body')).to_contain_text('not an exhaustive genre catalogue')
-   assert page.locator('#wikidataGenreGames article').count()==1
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}px on genre view'
    card=page.locator('#wikidataGenreGames article').filter(has_text='Example RPG')
    card.get_by_role('button',name='+ Save').click()
@@ -90,6 +98,8 @@ with sync_playwright() as p:
    page.locator('#wikidataGenreContent').get_by_role('link',name='role-playing video game · browse genre ↗').click()
    expect(page.locator('#detail')).to_have_js_property('open',False)
    expect(page.locator('#wikidataGenreGames')).to_contain_text('Example RPG')
+   expect(page.locator('#wikidataGenreGames')).to_contain_text('Q901')
+   expect(page.locator('#wikidataGenreGames')).to_contain_text('Q902')
    stored=page.evaluate("({shelf:JSON.parse(localStorage.getItem('agm:shelf')),local:JSON.parse(localStorage.getItem('agm:local')),collections:JSON.parse(localStorage.getItem('agm:collections'))})")
    assert 'local-legacy' in stored['shelf'] and 'wikidata:Q900' in stored['shelf'],stored['shelf'].keys()
    assert stored['local'][0]['id']=='imported-legacy',stored['local']
