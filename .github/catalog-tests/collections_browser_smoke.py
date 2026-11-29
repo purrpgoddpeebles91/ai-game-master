@@ -43,9 +43,19 @@ with sync_playwright() as p:
     expect(dialog.locator('#detailBody')).to_contain_text('Original listing')
     expect(dialog.locator('#detailBody')).to_contain_text('Source date')
     expect(dialog.locator('#detailBody')).to_contain_text('Last source check')
+    expect(dialog.locator('#personalMetaForm')).to_contain_text('Your rating and note stay in this browser')
     expect(dialog.locator('#detailBody')).to_contain_text('Related in the loaded catalog')
-    # Save, assign to the personal shelf, and confirm local persistence.
-    dialog.locator('[data-save]').last.click()
+    # Save a private rating/note from the detail view; it also places the listing in backlog.
+    dialog.locator('#personalRating').select_option('5')
+    dialog.locator('#personalNote').fill('Loved the crisp pixel art and quick start.')
+    dialog.locator('#personalMetaForm button[type=submit]').click()
+    expect(page.locator('#toast')).to_contain_text('Your rating and note are saved in this browser')
+    saved_personal=page.evaluate("JSON.parse(localStorage.getItem('agm:shelf'))")
+    entry=next(iter(saved_personal.values()))
+    assert entry['personalRating']==5 and entry['personalNote']=='Loved the crisp pixel art and quick start.'
+    expect(dialog.locator('#personalRating')).to_have_value('5')
+    expect(dialog.locator('#personalNote')).to_have_value('Loved the crisp pixel art and quick start.')
+    # Assign to the personal shelf, and confirm local persistence.
     picker=dialog.locator('[data-collection-add]')
     expect(picker).to_be_visible()
     picker.select_option(label='Fantasy consoles')
@@ -100,6 +110,8 @@ with sync_playwright() as p:
     archive=json.loads(payload)
     assert archive['schema']=='ai-game-master-collections' and archive['version']==1
     assert archive['backlog'][0]['playStatus']=='playing'
+    assert archive['backlog'][0]['personalRating']==5
+    assert archive['backlog'][0]['personalNote']=='Loved the crisp pixel art and quick start.'
     assert archive['collections'][0]['items']==[archive['backlog'][0]['url']]
     assert len(archive['sessions'])==2
     assert any(s['title']=='TIC-80' and s['minutes']==45 and s['kind']=='play' for s in archive['sessions'])
@@ -109,6 +121,13 @@ with sync_playwright() as p:
     page.wait_for_selector('#restoreCollections')
     page.locator('#restoreCollections').set_input_files({'name':'library-backup.json','mimeType':'application/json','buffer':payload})
     expect(page.locator('#toast')).to_contain_text('Restored 1 shelves, 2 backlog entries and 2 sessions')
+    restored_personal=page.evaluate("Object.values(JSON.parse(localStorage.getItem('agm:shelf'))).find(x=>x.title==='TIC-80')")
+    assert restored_personal['personalRating']==5 and restored_personal['personalNote']=='Loved the crisp pixel art and quick start.'
+    page.goto(url+'#backlog', wait_until='domcontentloaded')
+    page.locator('#backlogGrid [data-detail]').filter(has_text='TIC-80').click()
+    expect(page.locator('#personalRating')).to_have_value('5')
+    expect(page.locator('#personalNote')).to_have_value('Loved the crisp pixel art and quick start.')
+    page.keyboard.press('Escape')
     page.goto(url+'#play-log', wait_until='domcontentloaded')
     expect(page.locator('#sessionList .sessionEntry')).to_have_count(2)
     expect(page.locator('#sessionList')).to_contain_text('Reached the next checkpoint')
@@ -160,5 +179,5 @@ with sync_playwright() as p:
         overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
         assert not overflow, f'arcade horizontal overflow at {width}px: {page.evaluate("[document.documentElement.scrollWidth,window.innerWidth]")}' 
     assert not errors, errors
-    print('PASS: responsive 320/390/768px collection + session log + arcade layouts; updated icons; search/detail/related picks; backlog + collection backup/restore/session journal roundtrip/persistence/removal; all 21 machines and 48 skins; wheel/gacha/plinko draws; no JS errors')
+    print('PASS: responsive 320/390/768px collection + session log + arcade layouts; search/detail/related picks; personal rating/note persistence and backup/restore; backlog + collection backup/restore/session journal roundtrip/removal; all 21 machines and 48 skins; wheel/gacha/plinko draws; no JS errors')
     context.close(); browser.close(); server.shutdown()

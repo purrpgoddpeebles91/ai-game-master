@@ -29,6 +29,6 @@
       hadController=true;
     });
     updateButton?.addEventListener('click',()=>location.reload());
-    navigator.serviceWorker.register('sw.js?v=72',{scope:'./'}).catch(()=>{});
+    navigator.serviceWorker.register('sw.js?v=73',{scope:'./'}).catch(()=>{});
   }
 })();

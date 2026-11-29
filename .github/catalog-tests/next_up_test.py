@@ -11,6 +11,9 @@ assert "case 'next-up':nextUp()" in source
 assert "id==='nextUpQuery'" in source and "data-next-up-more" in source
 assert 'nextUpCache=null' in source and "'shelf','sessions','local'" in source
 assert 'function saveNextUpShelf(form)' in source and 'data-next-up-more' in source
+assert 'function personalFields(raw)' in source and 'data-personal-entry' in source
+assert 'personalRating' in source and 'personalNote' in source and 'personalByUrl' in source
+assert 'ratingFactor' in function
 assert 'nothing is removed' in source
 helper_start = source.index('function addNextUpToCollection(')
 helper_end = source.index('\nfunction saveNextUpShelf(', helper_start)
@@ -42,6 +45,14 @@ const finishedRank=rank({shelf:{[saved.id]:{...saved,playStatus:'finished'},[sav
 assert.equal(playingRank[0].item.id,'current');assert.equal(finishedRank[0].item.id,'adventure','tracked status changes ranking signal');
 assert.equal(rank({shelf:{},entries:[best]}).length,0,'cold start does not invent preferences');
 assert.equal(rank({shelf:{[saved.id]:saved},entries:[best]}).length,1);
+const love={id:'fav-anchor',title:'Favorite anchor',url:'https://games.test/fav-anchor',category:'Favorite category',tags:['rare-favorite-tag'],playStatus:'playing',personalRating:5};
+const dislike={id:'dislike-anchor',title:'Disliked anchor',url:'https://games.test/dislike-anchor',category:'Disliked category',tags:['rare-disliked-tag'],playStatus:'playing',personalRating:1};
+const favoritePick={id:'favorite-pick',title:'Z Favorite Match',url:'https://games.test/favorite-pick',category:'Candidate',tags:['rare-favorite-tag']};
+const dislikedPick={id:'disliked-pick',title:'A Disliked Match',url:'https://games.test/disliked-pick',category:'Candidate',tags:['rare-disliked-tag']};
+const rated=rank({shelf:{[love.id]:love,[dislike.id]:dislike},entries:[favoritePick,dislikedPick]});
+assert.equal(rated[0].item.id,'favorite-pick','explicit high ratings strengthen matching tag signals over low-rated items');
+const neutral=rank({shelf:{[love.id]:{...love,personalRating:null},[dislike.id]:{...dislike,personalRating:null}},entries:[favoritePick,dislikedPick]});
+assert.equal(neutral[0].item.id,'disliked-pick','unrated entries keep neutral legacy weighting and deterministic title order');
 const collectionFn=process.env.NEXT_UP_COLLECTION_FN;
 const item1={id:'game-a',title:'Game A',url:'https://games.test/a',tags:['fantasy console'],license:'CC0'};
 const item2={id:'game-b',title:'Game B',url:'https://games.test/b',tags:['pico-8'],provider:'PICO-8 on itch.io'};
