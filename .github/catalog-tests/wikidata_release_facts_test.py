@@ -9,14 +9,14 @@ from playwright.sync_api import sync_playwright, expect
 root=Path(__file__).resolve().parents[2]
 app=(root/'app.js').read_text(); style=(root/'style.css').read_text(); html=(root/'index.html').read_text(); pwa=(root/'pwa.js').read_text(); sw=(root/'sw.js').read_text(); workflow=(root/'.github/workflows/catalog-pages.yml').read_text()
 checks={
- 'only Wikidata game entries with valid QIDs request this panel': "e.source==='magazine'&&['Wikidata','Wikidata · CC0'].includes(e.provider)&&e.category==='Game metadata'?wikidataQid(e.id.replace(/^wikidata(?::|-(?:series|genre):)/,'')):''" in app and "id=\"wikidataReleasePanel\"" in app,
+ 'only Wikidata game entries with valid QIDs request this panel': "e.source==='magazine'&&['Wikidata','Wikidata · CC0'].includes(e.provider)&&e.category==='Game metadata'?wikidataQid(e.id.replace(/^wikidata(?::|-(?:series|genre):|-)/,'')):''" in app and "id=\"wikidataReleasePanel\"" in app,
  'platforms come from Wikidata P400 and publication dates from P577': "entityIds('P400')" in app and 'claims.P577' in app,
  'deprecated claims and unparseable dates are excluded; Wikidata precision is respected': "c.rank!=='deprecated'" in app and 'wikidataDateLabel' in app and 'precision>=11' in app and 'precision>=10' in app,
  'platform labels are source-linked, escaped and bounded': "slice(0,12)" in app and 'H(item.id)' in app and 'H(item.label)' in app and 'View source record' in app,
  'missing fields and lookup failures are described without claiming absence': 'No platform claims listed in this Wikidata record.' in app and 'No publication-date claims listed in this Wikidata record.' in app and 'missing claims do not establish' in app,
  'lookup can be retried and stale responses cannot overwrite another game': 'data-wikidata-facts-retry' in app and "$('#detailBody')?.dataset.detailEntryId!==entryId" in app,
  'panel has responsive layout': '.wikidataFactsGrid' in style and '@media(max-width:420px)' in style,
- 'v96 assets and service worker invalidate old cached UI': 'app.js?v=96' in html and 'style.css?v=96' in html and "register('sw.js?v=96'" in pwa and "const CACHE='agm-shell-v96'" in sw,
+ 'v97 assets and service worker invalidate old cached UI': 'app.js?v=97' in html and 'style.css?v=97' in html and "register('sw.js?v=97'" in pwa and "const CACHE='agm-shell-v97'" in sw,
  'feature is included in deployment CI': 'wikidata_release_facts_test.py' in workflow,
  'collection and backup schema are unchanged': 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,
 }

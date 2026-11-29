@@ -1,5 +1,10 @@
 # ProbyGames — Game Database & Tracker
 
+## v97: continue company gameographies in batches
+
+Developer and publisher entity pages now let you load successive batches of up to 50 matching Wikidata credit rows, combining duplicate roles for each game. The page shows how many unique titles and source rows are loaded and keeps source links and non-exhaustive coverage notes. It still follows direct developer/publisher claims for records directly typed as video games; indirect credits or missing Wikidata statements can be absent. No third-party database or media is copied. The app shell cache is versioned to v97.
+
+
 The public, installable web-app build serves selected catalog metadata alongside its browser files. It does not include the native iOS project or full source archive. No game ROMs or software are hosted.
 
 The site is public. The app is local-first: saved backlog items and catalog imports are kept in this browser on this device, not synced to an account. Searches may contact the source services named in the app. No third-party game files or ROMs are hosted here.
