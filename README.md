@@ -168,3 +168,8 @@ In **Collections**, choose **Import shared shelf JSON** to bring in a shelf expo
 ## v83: release-year range for Wikidata
 
 World Catalog adds optional “Year from” and “Year to” filters based only on release years recorded in its Wikidata metadata. Activating a range omits undated entries; on platform browsing, the count and filter apply to records loaded so far as additional pages are browsed, not the entire platform catalog. Platform links remain source statements, not compatibility verification, and no game files or media are copied.
+
+
+## v84: shareable catalog searches
+
+Copy a search link from the catalog to reopen the same source shelf, title prefix, and supported platform or Wikidata year range. The URL carries public catalog filters only; it never includes your backlog, ratings, notes, personal tags, progress or session log. Catalog source links and license context stay on each listing, and no game files or media are copied.
