@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v104: browse games by listed mode
+
+Wikidata game details now show up to eight direct game-mode claims (P404), each linking to a page of up to 100 game records directly linked to that mode. The page labels this as community metadata, not proof of online availability, compatibility, or complete coverage. Missing claims do not establish a game lacks a mode. No third-party game database or media files are copied; the app shell cache is versioned to v104.
+
 ## v102: search within loaded series games
 
 Series pages now include a title search that narrows the currently loaded game records alongside the existing publication-period filter and title/year ordering. It does not trigger a new query or expand the 100-record Wikidata result window; the count states how many loaded records match. Wikidata coverage remains community-maintained and incomplete. The app shell cache is versioned to v102.

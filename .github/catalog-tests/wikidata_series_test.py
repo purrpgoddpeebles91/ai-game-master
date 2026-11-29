@@ -16,7 +16,7 @@ checks={
  'game detail supports series-created Wikidata IDs and links back to series': "e.id.replace(/^wikidata(?::|-(?:series|genre):|-)/,'')" in app and 'data-wikidata-series-retry' in app and 'href="#series/${H(item.id)}"' in app,
  'series results do not mirror third-party media or datasets': 'does not copy third-party databases, artwork, videos or game files' in app and 'does not copy game artwork, videos or game files' in app,
  'series panel and search controls have small-screen layouts': '.wikidataGameSeries' in style and '.seriesSearchCard' in style and '@media(max-width:575px)' in style,
- 'PWA assets use v103 cache generation': 'style.css?v=103' in html and 'app.js?v=103' in html and "register('sw.js?v=103'" in pwa and "const CACHE='agm-shell-v103'" in sw,
+ 'PWA assets use v104 cache generation': 'style.css?v=104' in html and 'app.js?v=104' in html and "register('sw.js?v=104'" in pwa and "const CACHE='agm-shell-v104'" in sw,
  'series search and decade filters keep mobile layouts': '.wikidataSeriesFilters' in style and '.wikidataSeriesSearch' in style and 'wikidataSeriesPeriod' in app and '@media(max-width:575px)' in style,
  'series smoke test is part of deployment CI': 'wikidata_series_test.py' in workflow,
 }
