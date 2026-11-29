@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v107: browse games linked to listed characters
+
+Wikidata-backed game details now show up to twelve direct characters-in-narrative (P674) claims, with links to each character record and an in-app page of up to 100 video-game records directly linked to that character. These community-entered claims can omit appearances or vary by edition, so the page is not a complete appearance history. The feature uses Wikidata CC0 metadata only; it adds no artwork or game files and leaves local saves, collections, and backup formats unchanged. The installed app shell is versioned to v107.
+
 ## v106: browse games by listed engine
 
 Wikidata-backed game details now show up to eight direct software-engine (P408) claims, with source links and an in-app page listing up to 100 video-game records directly linked to a selected engine. This is community-entered metadata that may omit games or differ by edition; it does not verify an engine version. The feature uses Wikidata CC0 metadata only, adds no artwork or game files, and does not change local saves, collection data, or backup formats. The installed app shell is versioned to v106.

@@ -16,7 +16,7 @@ checks={
  'missing claims and partial coverage do not overclaim': 'No game-mode claims listed in this Wikidata record.' in app and 'not an exhaustive catalogue' in app and 'not online availability, compatibility' in app,
  'game-mode routes reject malformed QIDs and retry lookup failures': "case 'modes':wikidataModesView(k);break" in app and 'data-wikidata-mode-retry' in app and 'wikidataQid(value)' in app,
  'responsive details and card layouts are supported': '.wikidataFactsGrid' in style and '@media(max-width:420px)' in style and '.grid' in style,
- 'v106 refreshes the installed shell': 'app.js?v=106' in html and 'style.css?v=106' in html and 'pwa.js?v=106' in html and "register('sw.js?v=106'" in pwa and "const CACHE='agm-shell-v106'" in sw,
+ 'current shell refreshes installed shell': 'app.js?v=107' in html and 'style.css?v=107' in html and 'pwa.js?v=107' in html and "register('sw.js?v=107'" in pwa and "const CACHE='agm-shell-v107'" in sw,
  'feature is part of deployment CI': 'wikidata_game_modes_test.py' in workflow,
  'private collection backup schema remains unchanged': 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,
 }

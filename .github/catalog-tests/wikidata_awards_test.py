@@ -15,7 +15,7 @@ checks={
  'results are deduplicated, QID-validated, linked and partial coverage is explicit': 'wikidataQid(String(row.game?.value' in app and 'seen.has(id)' in app and 'not exhaustive coverage' in app and 'not a complete award history' in app,
  'award route rejects invalid ids and has retry recovery': "case 'awards':wikidataAwardsView(k);break" in app and 'data-wikidata-award-retry' in app and "route()[0]==='awards'" in app,
  'responsive metadata cards and mobile layout rules exist': '.wikidataFactsGrid' in style and '@media(max-width:420px)' in style and '.grid' in style,
- 'v106 refreshes installed assets': all(x in html for x in ('app.js?v=106','style.css?v=106','pwa.js?v=106')) and "register('sw.js?v=106'" in pwa and "const CACHE='agm-shell-v106'" in sw,
+ 'current shell refreshes installed assets': all(x in html for x in ('app.js?v=107','style.css?v=107','pwa.js?v=107')) and "register('sw.js?v=107'" in pwa and "const CACHE='agm-shell-v107'" in sw,
  'award regression runs in deployment CI': 'wikidata_awards_test.py' in workflow,
  'release notes preserve attribution and note limits': 'v105: browse games linked to listed awards' in readme and 'Wikidata CC0' in readme,
  'local library and collection backup schema remain intact': 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,

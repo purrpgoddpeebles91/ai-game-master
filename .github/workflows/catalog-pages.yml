@@ -77,6 +77,8 @@ jobs:
         run: python3 .github/catalog-tests/wikidata_awards_test.py
       - name: Check Wikidata engine discovery
         run: python3 .github/catalog-tests/wikidata_engines_test.py
+      - name: Check Wikidata character discovery
+        run: python3 .github/catalog-tests/wikidata_characters_test.py
       - name: Check source-linked Wikidata alternate-title aliases
         run: python3 .github/catalog-tests/wikidata_alternate_titles_test.py
       - name: Check source-aware cross-title lookup
