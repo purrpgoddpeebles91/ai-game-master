@@ -44,6 +44,10 @@ jobs:
         run: python3 .github/catalog-tests/world_search_link_test.py
       - name: Check source-year catalog ordering
         run: python3 .github/catalog-tests/world_sort_test.py
+      - name: Check local backlog filters in loaded catalog results
+        run: python3 .github/catalog-tests/world_tracking_filter_test.py
+      - name: Check ProbyGames identity and integration guardrails
+        run: python3 .github/catalog-tests/probygames_brand_test.py
       - name: Check source-aware cross-title lookup
         run: |
           python3 .github/catalog-tests/source_identity_test.py

@@ -1,17 +1,30 @@
 {
   "id": "./",
-  "name": "AI Game Master — Cartridge Club",
-  "short_name": "Game Master",
-  "description": "A local-first retro game discovery arcade and catalog.",
+  "name": "ProbyGames — Game Database & Tracker",
+  "short_name": "ProbyGames",
+  "description": "Source-aware game database and personal tracker with a local library and clear record provenance.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b111d",
-  "theme_color": "#0c1220",
-  "categories": ["games", "entertainment"],
+  "background_color": "#101a1a",
+  "theme_color": "#101a1a",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
-    {"src": "icon-192.png?v=74", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png?v=74", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {
+      "src": "icon-192.png?v=87",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=87",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

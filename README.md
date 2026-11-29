@@ -1,4 +1,4 @@
-# AI Game Master PWA
+# ProbyGames — Game Database & Tracker
 
 The public, installable web-app build serves selected catalog metadata alongside its browser files. It does not include the native iOS project or full source archive. No game ROMs or software are hosted.
 
@@ -30,9 +30,9 @@ Open **World catalog** and type the beginning of a game title, such as `Super Ma
 
 Run the browser smoke test with Playwright 1.51 and its Chromium installed: `python3 .github/catalog-tests/world_browser_smoke.py`. For a live check, pass the site URL with a trailing slash.
 
-## Cartridge Club across the app (v49)
+## Game database and tracker across the app (v49)
 
-On phones, Feed, World Catalog, Arcade and Backlog are on the bottom dock. Sections opens the complete index; all legacy routes remain available. The same magazine typography, accent palette and section styling carry through the desktop layout. The swipe decks remain on the Feed and World Catalog; the arcade and specialist tools retain their own controls.
+On phones, Discover, Database, Play and My games are on the bottom dock. Browse opens the full section index; all legacy routes remain available. The same magazine typography, accent palette and section styling carry through the desktop layout. The swipe decks remain on the Feed and World Catalog; the arcade and specialist tools retain their own controls.
 
 New listings includes more publisher-tagged browser games, including Bitsy, GB Studio, MicroStudio, PuzzleScript, Twine, LowRes NX, Pixel Vision 8 and Pyxel. Tags do not guarantee where a game will run, and the catalog retains its existing source limits.
 
@@ -173,3 +173,21 @@ World Catalog adds optional “Year from” and “Year to” filters based only
 ## v84: shareable catalog searches
 
 Copy a search link from the catalog to reopen the same source shelf, title prefix, and supported platform or Wikidata year range. The URL carries public catalog filters only; it never includes your backlog, ratings, notes, personal tags, progress or session log. Catalog source links and license context stay on each listing, and no game files or media are copied.
+
+## v85: source-aware catalog sorting
+
+World Catalog can reorder loaded results in source order, title A–Z, or by source-recorded year, newest or oldest first. Unknown years stay last; sorting does not change source records, and platform searches sort only records already loaded.
+
+## v86: filter catalog results by your local games
+
+The World Catalog’s My games control can show saved or unsaved titles, or titles at a chosen play/reading status. It reads the library already stored in this browser and filters loaded results only. Personal tracking is not added to copied catalog links or sent to a source.
+
+## v87: ProbyGames identity and navigation
+
+The site-wide shell, install metadata, icon, page title and navigation now use the ProbyGames identity and orient around Discover, Database, Play and My games. Existing routes, local data keys, export/restore formats and source links are retained. This is the first redesign slice, not a completed rewrite of every data view.
+
+### MobyGames API and reuse assessment (checked 2026-11-28)
+
+The [official API page](https://www.mobygames.com/info/api/) says API v1 is deprecated, available only to existing applications until at least March 2027, and points new apps to v2; the public page still documents v1. API requests require a private key. The [official API plans](https://www.mobygames.com/api/subscribe/) currently list Hobbyist at $9.99/month for non-commercial use, with game/platform metadata plus cover images and screenshots; Bronze is $99.99/month and adds commercial use, company data and video-link metadata. The same page’s FAQ says API users must credit MobyGames, cannot compete directly with it, repackage/resell its data, or claim the data as their own. The [Terms of Use](https://www.mobygames.com/info/terms/) prohibit scraping and other automated access without permission, and restrict reproduction/use of site content unless expressly authorized by the service or written permission from MobyGames and applicable rights holders.
+
+Because ProbyGames is being redesigned as a game database and tracker, API use raises a material direct-competition restriction; this build therefore does not call MobyGames, scrape it, publish its data, or expose an API key. A future integration needs MobyGames’ written confirmation that this product and intended use are permitted, the applicable current v2 documentation/plan and authorized credentials, and a server-side key boundary (not a public static client). Until then, video/media modules must rely on separately licensed or user-provided material; the existing database continues to use its documented selected sources and licensing notices.

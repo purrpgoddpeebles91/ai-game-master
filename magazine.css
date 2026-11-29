@@ -90,3 +90,13 @@ body .top .club-section-grid a{min-height:40px;display:flex;align-items:center;g
 #worldSearch .world-sort select{width:100%;min-height:42px}
 #worldSearch .world-sort-note{max-width:78ch;font-size:.82rem;line-height:1.45}
 @media(max-width:420px){#worldSearch .world-sort{flex:1 1 10rem}}
+#worldSearch .world-tracking{display:flex;flex:0 1 14rem;flex-direction:column;gap:.15rem;min-width:8rem;color:#c6cabc;font-size:.78rem;font-weight:700}
+#worldSearch .world-tracking select{width:100%;min-height:42px}
+#worldSearch .world-tracking-note{max-width:78ch;font-size:.82rem;line-height:1.45}
+@media(max-width:420px){#worldSearch .world-tracking{flex:1 1 10rem}}
+
+/* ProbyGames identity: a source-first game index and personal shelf. */
+body .brand{gap:11px;letter-spacing:.055em}
+body .brand img{filter:drop-shadow(0 4px 10px #71c9b344)}
+body .brand small{color:#78d6c3;letter-spacing:.12em}
+body .top nav a.on{background:#1d3631;color:#91e1c5;box-shadow:inset 0 -2px #71c9b3}
