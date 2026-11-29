@@ -16,17 +16,20 @@ def fixture(route):
  parsed=urlparse(route.request.url)
  if parsed.netloc=='query.wikidata.org':
   query=parse_qs(parsed.query).get('query',[''])[0]
+  for prop in ('P178','P123','P57','P86','P162','P287','P58'):
+   assert f'wdt:{prop} wd:Q193559' in query,query
   offset=int(re.search(r'OFFSET (\d+)',query).group(1))
   rows=[
    {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Developer'}},
    {'game':{'value':'http://www.wikidata.org/entity/Q998'},'gameLabel':{'value':'Side Quest'},'role':{'value':'Publisher'}},
-   {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Developer'}}
+   {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Director'}}
   ]
   if offset==0:
    rows += [{'game':{'value':f'http://www.wikidata.org/entity/Q{1000+i}'},'gameLabel':{'value':f'Catalog Game {i:02d}'},'role':{'value':'Developer'}} for i in range(47)]
   elif offset==50:
    rows=[
     {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Publisher'}},
+    {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Composer'}},
     {'game':{'value':'http://www.wikidata.org/entity/Q2000'},'gameLabel':{'value':'Later Catalog Game'},'role':{'value':'Publisher'}}
    ]
   else: rows=[]
@@ -38,10 +41,12 @@ def fixture(route):
   title='Later Catalog Game' if qid=='Q2000' else 'Example Adventure'
   payload={'entities':{qid:{'labels':{'en':{'value':title}},'claims':{
    'P178':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
-   'P123':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}]
+   'P123':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
+   'P57':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
+   'P86':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193560'}}}}]
   }}}}
  elif parsed.path.endswith('/w/api.php'):
-  payload={'entities':{'Q193559':{'labels':{'en':{'value':'Valve Corporation'}}}}}
+  payload={'entities':{'Q193559':{'labels':{'en':{'value':'Valve Corporation'}}},'Q193560':{'labels':{'en':{'value':'Example Composer'}}}}}
  else:
   route.abort();return
  route.fulfill(status=200,content_type='application/json',body=json.dumps(payload),headers={'access-control-allow-origin':'*'})
@@ -58,21 +63,24 @@ with sync_playwright() as p:
    expect(page.locator('#wikidataEntityContent')).to_contain_text('Example Adventure')
    expect(page.locator('#wikidataEntityContent')).to_contain_text('Side Quest')
    expect(page.locator('#wikidataEntityContent')).to_contain_text('successive batches of up to 50 matching credit rows')
-   assert page.locator('#wikidataEntityGames [data-detail="wikidata-Q999"]').count()==1,'duplicate claim rows should collapse to one game card'
+   assert page.locator('#wikidataEntityGames article.tile').filter(has=page.locator('[data-detail="wikidata-Q999"]')).count()==1,'duplicate claim rows should collapse to one game card'
    assert page.locator('#wikidataEntityGames [data-detail^="wikidata-Q"]').count()==49,'first batch should deduplicate claim rows into 49 games'
    expect(page.locator('#wikidataEntityMore')).to_be_visible()
    page.locator('#wikidataEntityMore').click()
    expect(page.locator('#wikidataEntityGames [data-detail="wikidata-Q2000"]')).to_be_visible()
    expect(page.locator('#wikidataEntityMore')).to_be_hidden()
-   expect(page.locator('#wikidataEntityMoreStatus')).to_contain_text('50 unique games from 52 matching credit rows')
+   expect(page.locator('#wikidataEntityMoreStatus')).to_contain_text('50 unique games from 53 matching credit rows')
+   expect(page.locator('#wikidataEntityGames article.tile').filter(has=page.locator('[data-detail="wikidata-Q999"]'))).to_contain_text('composer')
    page.locator('#wikidataEntityGames [data-detail="wikidata-Q2000"]').click()
    expect(page.locator('#wikidataPeoplePanel')).to_be_visible()
    expect(page.locator('#wikidataPeoplePanel')).to_contain_text('Valve Corporation')
    page.keyboard.press("Escape")
-   q999=page.locator('#wikidataEntityGames [data-detail="wikidata-Q999"]')
+   q999=page.locator('#wikidataEntityGames article.tile').filter(has=page.locator('[data-detail="wikidata-Q999"]'))
    expect(q999).to_be_visible()
-   q999.click()
-   expect(page.locator('#detailBody')).to_contain_text('developer and publisher')
+   q999.locator('[data-detail="wikidata-Q999"]').click()
+   expect(page.locator('#detailBody')).to_contain_text('developer and director and publisher')
+   expect(page.locator('#wikidataPeoplePanel')).to_contain_text('Director')
+   expect(page.locator('#wikidataPeoplePanel')).to_contain_text('Composer')
    page.keyboard.press("Escape")
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'page overflows at {width}px'
    # A linked entity result can be saved using the existing library format.
@@ -82,8 +90,9 @@ with sync_playwright() as p:
    page.locator('#wikidataEntityGames [data-detail="wikidata-Q999"]').click()
    panel=page.locator('#wikidataPeoplePanel')
    expect(panel).to_be_visible();expect(panel).to_contain_text('Valve Corporation')
-   expect(panel.locator('a[href="#entity/Q193559"]')).to_have_count(2)
-   expect(panel.locator('a[href="https://www.wikidata.org/wiki/Q193559"]')).to_have_count(2)
+   expect(panel.locator('a[href="#entity/Q193559"]')).to_have_count(3)
+   expect(panel.locator('a[href="#entity/Q193560"]')).to_have_count(1)
+   expect(panel.locator('a[href="https://www.wikidata.org/wiki/Q193559"]')).to_have_count(3)
    assert page.locator('#detail').evaluate('(d)=>d.scrollWidth<=d.clientWidth+1'),f'detail overflows at {width}px'
    page.locator('#wikidataPeoplePanel a[href="#entity/Q193559"]').first.click()
    expect(page.locator('#wikidataEntityContent')).to_contain_text('Valve Corporation')
@@ -91,4 +100,4 @@ with sync_playwright() as p:
   assert not errors,errors
  finally:
   browser.close();server.shutdown()
-print('PASS: entity gameography paginates sorted 50-row Wikidata batches, deduplicates roles, preserves source-aware save/detail actions, and fits 320/390/768px without JS errors')
+print('PASS: entity gameography paginates 50-row batches, merges developer/director/publisher roles, preserves source-aware save/detail actions, and fits 320/390/768px without JS errors')

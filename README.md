@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v98: source-linked creative credits
+
+Wikidata game pages now show direct director, composer, producer, designer, and screenwriter claims alongside developer and publisher references. Those people and organizations open a linked gameography; entity pages show and combine the same roles for direct video-game claims. This is community-maintained metadata and may be incomplete. No proprietary database or third-party media is imported. The app shell cache is versioned to v98.
+
 ## v97: continue company gameographies in batches
 
 Developer and publisher entity pages now let you load successive batches of up to 50 matching Wikidata credit rows, combining duplicate roles for each game. The page shows how many unique titles and source rows are loaded and keeps source links and non-exhaustive coverage notes. It still follows direct developer/publisher claims for records directly typed as video games; indirect credits or missing Wikidata statements can be absent. No third-party database or media is copied. The app shell cache is versioned to v97.

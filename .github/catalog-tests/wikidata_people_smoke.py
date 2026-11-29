@@ -1,4 +1,4 @@
-"""Wikidata game-detail company references are scoped, safe and responsive."""
+"""Wikidata game-detail development and creative credits are scoped, safe and responsive."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,11 +19,13 @@ def fixture(route):
  if parsed.path.endswith('/Special:EntityData/Q274897.json'):
   payload={'entities':{'Q274897':{'claims':{
    'P178':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
-   'P123':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}]
+   'P123':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
+   'P57':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
+   'P86':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193560'}}}}]
   }}}}
  elif parsed.path.endswith('/w/api.php'):
   ids=parse_qs(parsed.query).get('ids',[''])[0].split('|')
-  payload={'entities':{qid:{'labels':{'en':{'value':'Valve Corporation'}}} for qid in ids if qid}}
+  payload={'entities':{qid:{'labels':{'en':{'value':'Valve Corporation' if qid=='Q193559' else 'Example Composer'}}} for qid in ids if qid}}
  else:
   route.abort();return
  route.fulfill(status=200,content_type='application/json',body=json.dumps(payload),headers={'access-control-allow-origin':'*'})
@@ -45,17 +47,22 @@ with sync_playwright() as p:
   expect(panel).to_be_visible()
   expect(panel).to_contain_text('OPEN ENTITY REFERENCES · WIKIDATA CC0')
   expect(panel).to_contain_text('Valve Corporation')
-  expect(panel.locator('a')).to_have_count(2)
-  expect(panel.locator('a').first).to_have_attribute('href','https://www.wikidata.org/wiki/Q193559')
-  assert len(requests)==2,requests
+  expect(panel).to_contain_text('Director')
+  expect(panel).to_contain_text('Composer')
+  expect(panel.locator('a')).to_have_count(8)
+  expect(panel.locator('a[href="#entity/Q193560"]')).to_have_count(1)
+  expect(panel.locator('a[href="https://www.wikidata.org/wiki/Q193559"]')).to_have_count(3)
+  initial_request_count=len(requests)
+  assert any('/Special:EntityData/Q274897.json' in url for url in requests),requests
+  assert any('/w/api.php?' in url for url in requests),requests
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'page overflows at {width}px'
   assert page.locator('#detail').evaluate('(d)=>d.scrollWidth<=d.clientWidth+1'),f'detail overflows at {width}px'
   # Other catalogs and arbitrary local records never trigger the entity panel.
   page.evaluate("detail({id:'local-record',title:'Local game',source:'local',provider:'Wikidata',category:'Game metadata',url:'https://example.test/local',tags:[]})")
   expect(page.locator('#wikidataPeoplePanel')).to_have_count(0)
-  assert len(requests)==2,requests
+  assert len(requests)==initial_request_count,requests
   context.close()
  assert not errors,errors
  browser.close()
 server.shutdown()
-print('PASS: CC0 developer/publisher labels link to exact Wikidata entities; only eligible QID records fetch; mobile detail has no overflow or JS errors')
+print('PASS: CC0 developer/publisher and creative-credit links to exact Wikidata entities; only eligible QID records fetch; mobile detail has no overflow or JS errors')

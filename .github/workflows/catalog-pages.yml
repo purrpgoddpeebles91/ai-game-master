@@ -57,7 +57,7 @@ jobs:
         run: python3 .github/catalog-tests/probygames_brand_test.py
       - name: Check bounded external source directory and manual MobyGames search
         run: python3 .github/catalog-tests/multi_source_directory_test.py
-      - name: Check live Wikidata developer and publisher references
+      - name: Check live Wikidata development and creative credits
         run: python3 .github/catalog-tests/wikidata_people_test.py
       - name: Check source-linked Wikidata company gameographies
         run: python3 .github/catalog-tests/wikidata_company_pages_test.py
