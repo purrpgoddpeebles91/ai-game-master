@@ -32,6 +32,8 @@ jobs:
         run: python3 .github/catalog-tests/coverage_test.py
       - name: Check local Next up recommendations
         run: python3 .github/catalog-tests/next_up_test.py
+      - name: Check portable collection shelf import
+        run: node .github/catalog-tests/collection_shelf_import_test.js
       - name: Check two-hour discovery schedule and de-duplicated log
         run: python3 .github/catalog-tests/refresh_discovery_test.py
       - name: Check private first-seen review queue and backup compatibility

@@ -160,3 +160,7 @@ Open a collection to see its local status breakdown—To explore, In progress, C
 ## v81: focused shelf exports
 
 Open any collection and choose **Export shelf list** to download a shareable JSON of that shelf’s source-linked listing metadata. The export leaves out your private ratings, notes, taste tags, progress and session journal; it does not copy game files or media, and source license labels remain metadata rather than a rights determination. Existing full-library backup and restore are unchanged.
+
+## v82: import a shared shelf
+
+In **Collections**, choose **Import shared shelf JSON** to bring in a shelf exported by this app. It creates a new shelf and adds its source-linked listing metadata to your local library, matching already-loaded records by exact URL and keeping unmatched links as local imports with their source attribution. The importer ignores private ratings, notes, taste and avoid tags, progress, and session history; it does not download game files or media or change existing shelves. It accepts only this app’s versioned shelf export, up to 5 MB, and does not merge a share into an existing shelf. Source license labels remain metadata, not a rights determination.
