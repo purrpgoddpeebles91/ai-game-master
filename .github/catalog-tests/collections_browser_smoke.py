@@ -51,7 +51,7 @@ with sync_playwright() as p:
     dialog.locator('#personalNote').fill('Loved the crisp pixel art and quick start.')
     dialog.locator('#personalTags').fill('Cozy, puzzle, short sessions, cozy')
     dialog.locator('#personalMetaForm button[type=submit]').click()
-    expect(page.locator('#toast')).to_contain_text('Your rating, note and tags are saved in this browser')
+    expect(page.locator('#toast')).to_contain_text('Your rating, notes and recommendation tags are saved in this browser')
     saved_personal=page.evaluate("JSON.parse(localStorage.getItem('agm:shelf'))")
     entry=next(iter(saved_personal.values()))
     assert entry['personalRating']==5 and entry['personalNote']=='Loved the crisp pixel art and quick start.'

@@ -133,3 +133,8 @@ On a listing’s detail card, add up to 12 short, comma-separated personal tags 
 ## v75: avoid tags in your shortlist
 
 On any saved listing, add up to 12 personal tags to avoid in future **Next up** suggestions. These private tags stay separate from source metadata, travel with the existing full-library backup, and exclude only loaded listings with an exact matching metadata tag. This is a narrow preference filter—not a content or safety filter—and does not change the published catalog.
+
+
+## v76: triage first-seen listings
+
+In **New finds**, mark a first-seen listing reviewed and switch between all, unreviewed and reviewed items. Review marks are private, stored on this device, separate from source records, and included in the full library backup so they merge onto another device. The retained source log is unchanged; it still contains metadata and original links from configured sources only.
