@@ -12,10 +12,10 @@ checks={
  'series search uses Wikidata entity search and validates identifiers': "action:'wbsearchentities'" in app and 'wikidataQid(row.id)' in app,
  'game membership query is source-linked, bounded and labelled incomplete': 'wdt:P179' in app and 'wdt:P31 wd:Q7889' in app and 'LIMIT 100' in app and 'not an exhaustive franchise catalogue' in app,
  'results preserve Wikidata source and CC0 metadata label': "provider:'Wikidata · CC0'" in app and "license:'CC0 metadata'" in app and 'Open full query' in app,
- 'game detail supports series-created Wikidata IDs and links back to series': "e.id.replace(/^wikidata-(?:series:)?/,'')" in app and 'data-wikidata-series-retry' in app and 'href="#series/${H(item.id)}"' in app,
+ 'game detail supports series-created Wikidata IDs and links back to series': "e.id.replace(/^wikidata(?::|-(?:series|genre):)/,'')" in app and 'data-wikidata-series-retry' in app and 'href="#series/${H(item.id)}"' in app,
  'series results do not mirror third-party media or datasets': 'does not copy third-party databases, artwork, videos or game files' in app and 'does not copy game artwork, videos or game files' in app,
  'series panel and search controls have small-screen layouts': '.wikidataGameSeries' in style and '.seriesSearchCard' in style and '@media(max-width:575px)' in style,
- 'PWA assets use a new cache generation': 'style.css?v=93' in html and 'app.js?v=93' in html and "register('sw.js?v=93'" in pwa and "const CACHE='agm-shell-v93'" in sw,
+ 'PWA assets use a new cache generation': 'style.css?v=94' in html and 'app.js?v=94' in html and "register('sw.js?v=94'" in pwa and "const CACHE='agm-shell-v94'" in sw,
  'series smoke test is part of deployment CI': 'wikidata_series_test.py' in workflow,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)
