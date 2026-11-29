@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v101: filter series by publication period
+
+Series browsing now offers year-based decade filters derived from the listed Wikidata publication dates, plus a separate view for records with no listed year. Filters work on the already-loaded linked records, preserve alphabetical or earliest-year sorting, and show the matching count; they do not infer that a missing date means a game was unreleased. Wikidata metadata remains community-maintained and incomplete. No third-party databases, artwork, videos or game files are copied. The app shell cache is versioned to v101.
+
 ## v100: chronological series browsing
 
 Series pages can now sort directly linked game records by the earliest publication-date claim returned from Wikidata, or by title. The listed year is shown on each record; dates can differ across editions and regions, and missing claims are not evidence of no release.

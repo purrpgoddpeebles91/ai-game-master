@@ -11,12 +11,13 @@ checks={
  'series browser is reachable from Browse': 'href="#series">Series &amp; franchises' in html and "case 'series':seriesView(k)" in app,
  'series search uses Wikidata entity search and validates identifiers': "action:'wbsearchentities'" in app and 'wikidataQid(row.id)' in app,
  'game membership query adds an earliest listed publication date without importing game files': 'wdt:P179' in app and 'wdt:P31 wd:Q7889' in app and 'wdt:P577' in app and 'MIN(?releaseDate)' in app and 'LIMIT 100' in app and 'not an exhaustive franchise catalogue' in app,
- 'series records offer an accessible alphabetical or earliest-year sort with unknown years last': 'Order series games' in app and 'Earliest listed year' in app and 'if(ay&&!by)return -1' in app and 'Wikidata year: ${releaseYear}' in app,
+ 'series records offer accessible title/year sorting with unknown years last and year-based decade filters': 'Order series games' in app and 'Earliest listed year' in app and 'Publication period' in app and 'Year not listed' in app and 'wikidataSeriesPeriodOptions' in app and 'if(ay&&!by)return -1' in app and 'Wikidata year: ${releaseYear}' in app,
  'results preserve Wikidata source and CC0 metadata label': "provider:'Wikidata · CC0'" in app and "license:'CC0 metadata'" in app and 'Open full query' in app,
  'game detail supports series-created Wikidata IDs and links back to series': "e.id.replace(/^wikidata(?::|-(?:series|genre):|-)/,'')" in app and 'data-wikidata-series-retry' in app and 'href="#series/${H(item.id)}"' in app,
  'series results do not mirror third-party media or datasets': 'does not copy third-party databases, artwork, videos or game files' in app and 'does not copy game artwork, videos or game files' in app,
  'series panel and search controls have small-screen layouts': '.wikidataGameSeries' in style and '.seriesSearchCard' in style and '@media(max-width:575px)' in style,
- 'PWA assets use a new cache generation': 'style.css?v=100' in html and 'app.js?v=100' in html and "register('sw.js?v=100'" in pwa and "const CACHE='agm-shell-v100'" in sw,
+ 'PWA assets use a new cache generation': 'style.css?v=101' in html and 'app.js?v=101' in html and "register('sw.js?v=101'" in pwa and "const CACHE='agm-shell-v101'" in sw,
+ 'series decade filters keep mobile layouts': '.wikidataSeriesFilters' in style and 'wikidataSeriesPeriod' in app and '@media(max-width:575px)' in style,
  'series smoke test is part of deployment CI': 'wikidata_series_test.py' in workflow,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)
@@ -58,8 +59,8 @@ with sync_playwright() as p:
     query=__import__('urllib.parse',fromlist=['parse_qs']).parse_qs(__import__('urllib.parse',fromlist=['urlparse']).urlparse(route.request.url).query).get('query',[''])[0]
     bindings=[]
     if 'wdt:P179' in query:
-     for qid,label,year in [('Q222','Sonic the Hedgehog 2','+1992-01-01T00:00:00Z'),('Q223','Sonic the Hedgehog 3','+1991-01-01T00:00:00Z')]:
-      bindings.append({'game':{'value':f'http://www.wikidata.org/entity/{qid}'},'gameLabel':{'value':label},'earliestDate':{'value':year,'datatype':'http://www.w3.org/2001/XMLSchema#dateTime'}})
+     for qid,label,year in [('Q222','Sonic the Hedgehog 2','+1992-01-01T00:00:00Z'),('Q223','Sonic the Hedgehog 3','+1991-01-01T00:00:00Z'),('Q224','Sonic the Hedgehog: Undated','')]:
+      bindings.append({'game':{'value':f'http://www.wikidata.org/entity/{qid}'},'gameLabel':{'value':label},'earliestDate':{'value':year,'datatype':'http://www.w3.org/2001/XMLSchema#dateTime'} if year else {}})
     result={'head':{'vars':['game','gameLabel','earliestDate']},'results':{'bindings':bindings}}
     route.fulfill(status=200,headers={'access-control-allow-origin':'*','content-type':'application/sparql-results+json'},body=json.dumps(result))
    page.route('https://www.wikidata.org/**',mock_wikidata)
@@ -72,12 +73,22 @@ with sync_playwright() as p:
    page.get_by_role('button',name='Browse linked games').click()
    expect(page.locator('#wikidataSeriesGames')).to_contain_text('Sonic the Hedgehog 2')
    expect(page.locator('#wikidataSeriesGames')).to_contain_text('Sonic the Hedgehog 3')
+   expect(page.locator('#wikidataSeriesGames')).to_contain_text('Sonic the Hedgehog: Undated')
    expect(page.locator('body')).to_contain_text('not an exhaustive franchise catalogue')
-   assert page.locator('#wikidataSeriesGames article').count()==2
+   assert page.locator('#wikidataSeriesGames article').count()==3
    assert page.locator('#wikidataSeriesGames article').nth(0).get_by_role('button',name='Sonic the Hedgehog 2').count()==1
    expect(page.locator('#wikidataSeriesGames article').filter(has_text='Sonic the Hedgehog 2')).to_contain_text('1992')
    page.get_by_label('Order series games').select_option('year')
    assert page.locator('#wikidataSeriesGames article').nth(0).get_by_role('button',name='Sonic the Hedgehog 3').count()==1
+   assert page.locator('#wikidataSeriesGames article').nth(2).get_by_role('button',name='Sonic the Hedgehog: Undated').count()==1
+   page.get_by_label('Publication period').select_option('decade:1990')
+   assert page.locator('#wikidataSeriesGames article').count()==2
+   expect(page.locator('#wikidataSeriesFilterStatus')).to_have_text('Showing 2 of 3 loaded records from the 1990s.')
+   page.get_by_label('Publication period').select_option('unlisted')
+   assert page.locator('#wikidataSeriesGames article').count()==1
+   expect(page.locator('#wikidataSeriesGames')).to_contain_text('Sonic the Hedgehog: Undated')
+   page.get_by_label('Publication period').select_option('all')
+   assert page.locator('#wikidataSeriesGames article').count()==3
    page.get_by_label('Order series games').select_option('alpha')
    assert page.locator('#wikidataSeriesGames article').nth(0).get_by_role('button',name='Sonic the Hedgehog 2').count()==1
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}px on series page'
