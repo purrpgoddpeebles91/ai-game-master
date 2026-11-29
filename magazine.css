@@ -84,3 +84,9 @@ body .top .club-section-grid a{min-height:40px;display:flex;align-items:center;g
 #worldSearch .world-year-note{max-width:78ch;font-size:.82rem;line-height:1.45}
 @media(max-width:420px){#worldSearch .world-year{flex:1 1 7rem}}
 .worldShareFallback{display:block;width:min(100%,44rem);margin:.3rem 0 .7rem;padding:.55rem .65rem;border:1px solid #616e53;border-radius:.35rem;background:#181e17;color:var(--ink);font-size:.78rem;overflow-wrap:anywhere}
+
+/* Source-aware catalog sorting stays readable in the compact mobile toolbar. */
+#worldSearch .world-sort{display:flex;flex:0 1 12rem;flex-direction:column;gap:.15rem;min-width:8rem;color:#c6cabc;font-size:.78rem;font-weight:700}
+#worldSearch .world-sort select{width:100%;min-height:42px}
+#worldSearch .world-sort-note{max-width:78ch;font-size:.82rem;line-height:1.45}
+@media(max-width:420px){#worldSearch .world-sort{flex:1 1 10rem}}
