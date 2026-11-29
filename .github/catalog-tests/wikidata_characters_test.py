@@ -15,7 +15,7 @@ checks={
  'results are QID-validated, de-duplicated, linked, and clearly partial': 'wikidata-character:${id}' in app and 'seen.has(id)' in app and 'not an exhaustive appearance history' in app and 'may omit games or character claims' in app,
  'invalid routes and failed requests have safe recovery': "case 'characters':wikidataCharactersView(k);break" in app and 'data-wikidata-character-retry' in app and 'wikidataCharacterRetry' in app,
  'the feature states its scope and does not imply a complete appearance history': 'characters in narrative' in app and 'not a complete appearance list' in app and 'Wikidata · CC0' in app,
- 'responsive card styling and updated shell cache are present': '.wikidataFactsGrid' in style and '@media(max-width:420px)' in style and 'app.js?v=107' in html and 'style.css?v=107' in html and 'pwa.js?v=107' in html and "register('sw.js?v=107'" in pwa and "const CACHE='agm-shell-v107'" in sw,
+ 'responsive card styling and updated shell cache are present': '.wikidataFactsGrid' in style and '@media(max-width:420px)' in style and 'app.js?v=108' in html and 'style.css?v=108' in html and 'pwa.js?v=108' in html and "register('sw.js?v=108'" in pwa and "const CACHE='agm-shell-v108'" in sw,
  'the responsive regression is part of deployment CI': 'wikidata_characters_test.py' in workflow,
  'release notes preserve licensing and feature limits': 'v107: browse games linked to listed characters' in readme and 'Wikidata CC0' in readme,
  'local collection backup format and restore behavior are untouched': 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,

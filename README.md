@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v108: explore direct game-sequence claims
+
+Game details now show Wikidata “follows” (P155) and “followed by” (P156) links when present. Each linked record opens a focused page so you can continue exploring the graph. These are direct community-maintained claims, not a complete or authoritative release chronology; no MobyGames database or protected content is imported.
+
 ## v107: browse games linked to listed characters
 
 Wikidata-backed game details now show up to twelve direct characters-in-narrative (P674) claims, with links to each character record and an in-app page of up to 100 video-game records directly linked to that character. These community-entered claims can omit appearances or vary by edition, so the page is not a complete appearance history. The feature uses Wikidata CC0 metadata only; it adds no artwork or game files and leaves local saves, collections, and backup formats unchanged. The installed app shell is versioned to v107.

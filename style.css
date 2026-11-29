@@ -191,3 +191,6 @@ body[data-section=next-up]{--room:#a4d1ac}
 
 .wikidataSeriesSearch{display:flex;flex-direction:column;gap:8px;min-width:min(100%,250px);color:#dce7f5;font-weight:700}.wikidataSeriesSearch input{min-height:42px;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101a29;color:var(--ink)}
 @media(max-width:575px){.wikidataSeriesSearch{width:100%}.wikidataSeriesSearch input{width:100%}}
+
+/* v108: direct game-to-game metadata links. */
+.wikidataSequenceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.wikidataSequenceGrid>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:#111b29}.wikidataSequenceGrid strong{display:block;color:#d9f8ed}.wikidataSequenceGrid ul{margin:8px 0 0;padding-left:18px}.wikidataSequenceGrid li+li{margin-top:7px}.wikidataSequenceGrid a{color:var(--aqua);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.wikidataSequence h3{margin:.2rem 0 .65rem}@media(max-width:575px){.wikidataSequenceGrid{grid-template-columns:1fr}}

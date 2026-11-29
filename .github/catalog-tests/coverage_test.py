@@ -9,7 +9,7 @@ html=(root/'index.html').read_text()
 sw=(root/'sw.js').read_text()
 manifest=json.loads((root/'manifest.webmanifest').read_text())
 expected={
- 'world-2026-10-30':177680,
+ 'world-2026-10-30':177686,
  'ifdb-2026-09-01':15747,
  'opengamedb-steam':35222,
  'opengamedb-platforms':12286,
@@ -32,9 +32,9 @@ assert "case 'new':void newFinds()" in app and 'normalizeDiscoveryLog' in app an
 assert 'First seen in selected-source log' in app and "e.source==='discovery'?e.provider" in app
 log=json.loads((root/'catalog/discovery-log.json').read_text())
 assert log['entries'] and all(isinstance(e.get('id'),str) and isinstance(e.get('title'),str) and e.get('url','').startswith('https://') for e in log['entries'])
-assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v107' in sw
+assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v108' in sw
 assert 'v=87' in manifest['icons'][0]['src'] and 'v=87' in manifest['icons'][1]['src']
-assert 'sw.js?v=107' in (root/'pwa.js').read_text()
+assert 'sw.js?v=108' in (root/'pwa.js').read_text()
 assert "case 'play-log':playLog()" in app and 'normalizeSession' in app and 'collectionBackup' in app
 ElementTree.parse(root/'icon.svg')
 for size in (192,512):
@@ -42,5 +42,5 @@ for size in (192,512):
  assert data[:8]==b'\x89PNG\r\n\x1a\n'
  assert int.from_bytes(data[16:20],'big')==size and int.from_bytes(data[20:24],'big')==size
 status=json.loads((root/'catalog/refresh-status.json').read_text())
-assert status.get('trigger')=='workflow_dispatch' and status.get('lastAutomaticRun') is None
-print('PASS: live coverage counts match source manifests; refresh caveat, cache assets, route and icon dimensions validated')
+assert status.get('trigger')=='schedule' and status.get('lastAutomaticRun')==status.get('lastRun')
+print('PASS: live coverage counts match source manifests; scheduled refresh record, cache assets, route and icon dimensions validated')
