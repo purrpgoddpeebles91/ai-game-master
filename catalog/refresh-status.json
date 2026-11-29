@@ -1,1 +1,1 @@
-{"lastRun":"2026-11-29T01:28:57Z","trigger":"workflow_dispatch","sources":{"feeds":"checked","wikidata":"checked","fantasy":"checked","java":"checked","fiction":"checked","opengamedb":"checked","mame":"checked","publications":"checked"},"lastAutomaticRun":null}
+{"lastRun":"2026-11-29T10:26:41Z","trigger":"schedule","sources":{"feeds":"checked","wikidata":"checked","fantasy":"checked","java":"checked","fiction":"checked","opengamedb":"checked","mame":"checked","publications":"checked"},"lastAutomaticRun":"2026-11-29T10:26:41Z"}
