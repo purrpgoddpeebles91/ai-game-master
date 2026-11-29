@@ -56,6 +56,11 @@ with sync_playwright() as p:
     for width in (320,390,768):
         page.set_viewport_size({'width':width,'height':844})
         assert not page.evaluate('document.documentElement.scrollWidth>innerWidth'),f'horizontal overflow at {width}px'
+    # The rights-aware manual source entry remains visible and does not imply API import.
+    page.goto(url+'#sources/moby',wait_until='domcontentloaded')
+    expect(page.locator('h1')).to_have_text('MobyGames')
+    expect(page.get_by_text('Manual search only.',exact=False)).to_be_visible()
+    expect(page.get_by_role('link',name='Read MobyGames terms')).to_have_attribute('href','https://www.mobygames.com/info/terms/')
     assert not errors,errors
     browser.close(); server.shutdown()
 print('PASS: live local catalog save, saved/unsaved/status filters, progress updates from both views, private search-link boundary and 320/390/768px layout')
