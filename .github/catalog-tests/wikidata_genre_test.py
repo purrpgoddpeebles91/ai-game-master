@@ -17,7 +17,7 @@ checks={
  'linked genre records use existing stable Wikidata game identifiers': "id:`wikidata:${id}`" in app and 'wikidataGenreEntries.find' in app,
  'records without English labels remain discoverable with an honest fallback': 'English title unavailable; showing Wikidata ID' in app and 'No English title or description is listed' in app,
  'metadata page explicitly avoids copying artwork, video and game files': 'does not copy third-party artwork, videos or game files' in app,
- 'new cache generation invalidates old app shell': 'style.css?v=102' in html and 'app.js?v=102' in html and "register('sw.js?v=102'" in pwa and "const CACHE='agm-shell-v102'" in sw,
+ 'new cache generation invalidates old app shell': 'style.css?v=103' in html and 'app.js?v=103' in html and "register('sw.js?v=103'" in pwa and "const CACHE='agm-shell-v103'" in sw,
  'genre smoke test is part of deployment CI': 'wikidata_genre_test.py' in workflow,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)
