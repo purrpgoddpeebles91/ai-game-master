@@ -37,7 +37,9 @@ jobs:
       - name: Check private first-seen review queue and backup compatibility
         run: python3 .github/catalog-tests/discovery_review_test.py
       - name: Check source-aware cross-title lookup
-        run: python3 .github/catalog-tests/source_identity_browser_smoke.py
+        run: |
+          python3 .github/catalog-tests/source_identity_test.py
+          node --check app.js
       - name: Check MAME snapshot and refresh
         run: |
           python3 .github/catalog-tests/mame_index_test.py
