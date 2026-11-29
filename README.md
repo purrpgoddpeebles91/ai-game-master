@@ -1,8 +1,12 @@
 # ProbyGames — Game Database & Tracker
 
+## v100: chronological series browsing
+
+Series pages can now sort directly linked game records by the earliest publication-date claim returned from Wikidata, or by title. The listed year is shown on each record; dates can differ across editions and regions, and missing claims are not evidence of no release.
+
 ## v99: source-ranked shared-genre discovery
 
-Wikidata game details now surface up to six other directly linked video-game records with overlapping genre claims, ranked by the number of shared genres and linked back to the source query. Matches are metadata-based discovery leads, not editorial recommendations; incomplete community tags can miss suitable games. No game media or files are copied. The app shell cache is versioned to v99.
+Wikidata game details now surface up to six other directly linked video-game records with overlapping genre claims, ranked by the number of shared genres and linked back to the source query. Matches are metadata-based discovery leads, not editorial recommendations; incomplete community tags can miss suitable games. No game media or files are copied. The app shell cache was versioned to v99.
 
 ## v98: source-linked creative credits
 

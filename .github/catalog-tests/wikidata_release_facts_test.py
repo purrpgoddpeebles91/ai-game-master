@@ -16,7 +16,7 @@ checks={
  'missing fields and lookup failures are described without claiming absence': 'No platform claims listed in this Wikidata record.' in app and 'No publication-date claims listed in this Wikidata record.' in app and 'missing claims do not establish' in app,
  'lookup can be retried and stale responses cannot overwrite another game': 'data-wikidata-facts-retry' in app and "$('#detailBody')?.dataset.detailEntryId!==entryId" in app,
  'panel has responsive layout': '.wikidataFactsGrid' in style and '@media(max-width:420px)' in style,
- 'v99 assets and service worker invalidate old cached UI': 'app.js?v=99' in html and 'style.css?v=99' in html and "register('sw.js?v=99'" in pwa and "const CACHE='agm-shell-v99'" in sw,
+ 'v100 assets and service worker invalidate old cached UI': 'app.js?v=100' in html and 'style.css?v=100' in html and "register('sw.js?v=100'" in pwa and "const CACHE='agm-shell-v100'" in sw,
  'feature is included in deployment CI': 'wikidata_release_facts_test.py' in workflow,
  'collection and backup schema are unchanged': 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,
 }
