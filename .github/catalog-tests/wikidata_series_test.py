@@ -11,13 +11,13 @@ checks={
  'series browser is reachable from Browse': 'href="#series">Series &amp; franchises' in html and "case 'series':seriesView(k)" in app,
  'series search uses Wikidata entity search and validates identifiers': "action:'wbsearchentities'" in app and 'wikidataQid(row.id)' in app,
  'game membership query adds an earliest listed publication date without importing game files': 'wdt:P179' in app and 'wdt:P31 wd:Q7889' in app and 'wdt:P577' in app and 'MIN(?releaseDate)' in app and 'LIMIT 100' in app and 'not an exhaustive franchise catalogue' in app,
- 'series records offer accessible title/year sorting with unknown years last and year-based decade filters': 'Order series games' in app and 'Earliest listed year' in app and 'Publication period' in app and 'Year not listed' in app and 'wikidataSeriesPeriodOptions' in app and 'if(ay&&!by)return -1' in app and 'Wikidata year: ${releaseYear}' in app,
+ 'series records offer accessible title/year sorting, title search and year-based decade filters': 'Order series games' in app and 'Earliest listed year' in app and 'Publication period' in app and 'Year not listed' in app and 'wikidataSeriesPeriodOptions' in app and 'Search loaded titles' in app and 'wikidataSeriesTitleQuery' in app and 'if(ay&&!by)return -1' in app and 'Wikidata year: ${releaseYear}' in app,
  'results preserve Wikidata source and CC0 metadata label': "provider:'Wikidata · CC0'" in app and "license:'CC0 metadata'" in app and 'Open full query' in app,
  'game detail supports series-created Wikidata IDs and links back to series': "e.id.replace(/^wikidata(?::|-(?:series|genre):|-)/,'')" in app and 'data-wikidata-series-retry' in app and 'href="#series/${H(item.id)}"' in app,
  'series results do not mirror third-party media or datasets': 'does not copy third-party databases, artwork, videos or game files' in app and 'does not copy game artwork, videos or game files' in app,
  'series panel and search controls have small-screen layouts': '.wikidataGameSeries' in style and '.seriesSearchCard' in style and '@media(max-width:575px)' in style,
- 'PWA assets use a new cache generation': 'style.css?v=101' in html and 'app.js?v=101' in html and "register('sw.js?v=101'" in pwa and "const CACHE='agm-shell-v101'" in sw,
- 'series decade filters keep mobile layouts': '.wikidataSeriesFilters' in style and 'wikidataSeriesPeriod' in app and '@media(max-width:575px)' in style,
+ 'PWA assets use v102 cache generation': 'style.css?v=102' in html and 'app.js?v=102' in html and "register('sw.js?v=102'" in pwa and "const CACHE='agm-shell-v102'" in sw,
+ 'series search and decade filters keep mobile layouts': '.wikidataSeriesFilters' in style and '.wikidataSeriesSearch' in style and 'wikidataSeriesPeriod' in app and '@media(max-width:575px)' in style,
  'series smoke test is part of deployment CI': 'wikidata_series_test.py' in workflow,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)
@@ -78,6 +78,16 @@ with sync_playwright() as p:
    assert page.locator('#wikidataSeriesGames article').count()==3
    assert page.locator('#wikidataSeriesGames article').nth(0).get_by_role('button',name='Sonic the Hedgehog 2').count()==1
    expect(page.locator('#wikidataSeriesGames article').filter(has_text='Sonic the Hedgehog 2')).to_contain_text('1992')
+   search=page.get_by_role('searchbox',name='Search loaded titles')
+   search.fill('sonic the hedgehog 3')
+   assert page.locator('#wikidataSeriesGames article').count()==1
+   expect(page.locator('#wikidataSeriesGames')).to_contain_text('Sonic the Hedgehog 3')
+   expect(page.locator('#wikidataSeriesFilterStatus')).to_have_text('Showing 1 of 3 loaded records matching “sonic the hedgehog 3”.')
+   page.get_by_label('Publication period').select_option('decade:1990')
+   assert page.locator('#wikidataSeriesGames article').count()==1
+   search.fill('')
+   assert page.locator('#wikidataSeriesGames article').count()==2
+   page.get_by_label('Publication period').select_option('all')
    page.get_by_label('Order series games').select_option('year')
    assert page.locator('#wikidataSeriesGames article').nth(0).get_by_role('button',name='Sonic the Hedgehog 3').count()==1
    assert page.locator('#wikidataSeriesGames article').nth(2).get_by_role('button',name='Sonic the Hedgehog: Undated').count()==1
@@ -112,4 +122,4 @@ with sync_playwright() as p:
   assert not errors,errors
  finally:
   browser.close();server.shutdown()
-print('PASS: search, series results, detail-to-series navigation and preservation of existing saved/imported/collection data at 320/390/768px')
+print('PASS: series title search with year filters, results, detail-to-series navigation and preservation of existing saved/imported/collection data at 320/390/768px')

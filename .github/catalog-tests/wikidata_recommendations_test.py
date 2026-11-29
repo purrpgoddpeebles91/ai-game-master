@@ -16,7 +16,7 @@ checks={
  'detail panel describes source coverage, editorial limits and untranslated-title fallback': 'metadata overlap, not an editorial recommendation or compatibility claim' in app and 'Wikidata genre tags can be incomplete' in app and 'English title unavailable; showing Wikidata ID' in app,
  'source queries remain linked and failed lookups can retry': "Open the full Wikidata query" in app and 'data-wikidata-recommendations-retry' in app and "'wikidataRecommendationsRetry' in d" in app,
  'suggested records are resolvable without altering private collection data': 'wikidataRecommendationEntries.find(e=>e.id===id)' in app and 'wikidataRecommendationEntries=result.games' in app,
- 'new shell version refreshes app and style': 'style.css?v=101' in html and 'app.js?v=101' in html and "register('sw.js?v=101'" in pwa and "const CACHE='agm-shell-v101'" in sw,
+ 'new shell version refreshes app and style': 'style.css?v=102' in html and 'app.js?v=102' in html and "register('sw.js?v=102'" in pwa and "const CACHE='agm-shell-v102'" in sw,
  'responsive regression is wired into deployment CI': 'wikidata_recommendations_test.py' in workflow,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)

@@ -188,3 +188,6 @@ body[data-section=next-up]{--room:#a4d1ac}
 
 .wikidataSeriesFilters{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-top:12px}.wikidataSeriesFilters .wikidataSeriesOrder{margin-top:0}
 @media(max-width:575px){.wikidataSeriesFilters{align-items:stretch;flex-direction:column;gap:10px}.wikidataSeriesFilters .wikidataSeriesOrder{align-items:stretch}.wikidataSeriesFilters select{width:100%}}
+
+.wikidataSeriesSearch{display:flex;flex-direction:column;gap:8px;min-width:min(100%,250px);color:#dce7f5;font-weight:700}.wikidataSeriesSearch input{min-height:42px;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101a29;color:var(--ink)}
+@media(max-width:575px){.wikidataSeriesSearch{width:100%}.wikidataSeriesSearch input{width:100%}}

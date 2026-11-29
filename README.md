@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v102: search within loaded series games
+
+Series pages now include a title search that narrows the currently loaded game records alongside the existing publication-period filter and title/year ordering. It does not trigger a new query or expand the 100-record Wikidata result window; the count states how many loaded records match. Wikidata coverage remains community-maintained and incomplete. The app shell cache is versioned to v102.
+
 ## v101: filter series by publication period
 
 Series browsing now offers year-based decade filters derived from the listed Wikidata publication dates, plus a separate view for records with no listed year. Filters work on the already-loaded linked records, preserve alphabetical or earliest-year sorting, and show the matching count; they do not infer that a missing date means a game was unreleased. Wikidata metadata remains community-maintained and incomplete. No third-party databases, artwork, videos or game files are copied. The app shell cache is versioned to v101.
