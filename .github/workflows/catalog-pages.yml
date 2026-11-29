@@ -120,7 +120,7 @@ jobs:
           fi
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh catalog metadata'
-            git push origin HEAD:gh-pages
+            bash .github/catalog-tools/push_refresh.sh origin gh-pages
           fi
       - name: Assemble only public site files
         if: steps.change.outputs.publish == 'true'

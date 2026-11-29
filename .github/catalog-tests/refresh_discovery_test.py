@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -54,6 +55,43 @@ class DiscoveryLog(unittest.TestCase):
     def test_schedule_is_two_hourly_utc(self):
         text = Path(__file__).resolve().parents[1].joinpath('workflows/catalog-pages.yml').read_text()
         self.assertIn("cron: '17 */2 * * *'", text)
+
+    def test_refresh_push_rebases_without_dropping_concurrent_update(self):
+        tools = Path(__file__).resolve().parents[1] / 'catalog-tools'
+        publisher = tools / 'push_refresh.sh'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            remote = root / 'remote.git'
+            seed = root / 'seed'
+            subprocess.run(['git', 'init', '--bare', str(remote)], check=True, capture_output=True)
+            subprocess.run(['git', 'init', '-b', 'gh-pages', str(seed)], check=True, capture_output=True)
+            subprocess.run(['git', 'config', 'user.name', 'Test'], cwd=seed, check=True)
+            subprocess.run(['git', 'config', 'user.email', 'test@example.invalid'], cwd=seed, check=True)
+            (seed / 'README').write_text('base\n')
+            subprocess.run(['git', 'add', 'README'], cwd=seed, check=True)
+            subprocess.run(['git', 'commit', '-m', 'base'], cwd=seed, check=True, capture_output=True)
+            subprocess.run(['git', 'remote', 'add', 'origin', str(remote)], cwd=seed, check=True)
+            subprocess.run(['git', 'push', '-u', 'origin', 'gh-pages'], cwd=seed, check=True, capture_output=True)
+            feature = root / 'feature'
+            refresh = root / 'refresh'
+            subprocess.run(['git', 'clone', '-b', 'gh-pages', str(remote), str(feature)], check=True, capture_output=True)
+            subprocess.run(['git', 'clone', '-b', 'gh-pages', str(remote), str(refresh)], check=True, capture_output=True)
+            for checkout in (feature, refresh):
+                subprocess.run(['git', 'config', 'user.name', 'Test'], cwd=checkout, check=True)
+                subprocess.run(['git', 'config', 'user.email', 'test@example.invalid'], cwd=checkout, check=True)
+            (feature / 'app.js').write_text('feature survives\n')
+            subprocess.run(['git', 'add', 'app.js'], cwd=feature, check=True)
+            subprocess.run(['git', 'commit', '-m', 'feature'], cwd=feature, check=True, capture_output=True)
+            subprocess.run(['git', 'push', 'origin', 'gh-pages'], cwd=feature, check=True, capture_output=True)
+            (refresh / 'catalog.json').write_text('fresh catalog\n')
+            subprocess.run(['git', 'add', 'catalog.json'], cwd=refresh, check=True)
+            subprocess.run(['git', 'commit', '-m', 'refresh'], cwd=refresh, check=True, capture_output=True)
+            subprocess.run(['bash', str(publisher), 'origin', 'gh-pages', '3'], cwd=refresh, check=True, capture_output=True, text=True)
+            subprocess.run(['git', 'fetch', 'origin', 'gh-pages'], cwd=refresh, check=True, capture_output=True)
+            self.assertEqual((refresh / 'app.js').read_text(), 'feature survives\n')
+            self.assertEqual((refresh / 'catalog.json').read_text(), 'fresh catalog\n')
+            log = subprocess.run(['git', 'log', '-2', '--format=%s'], cwd=refresh, check=True, capture_output=True, text=True).stdout.splitlines()
+            self.assertEqual(log, ['refresh', 'feature'])
 
 
 class GitHubReleaseFeeds(unittest.TestCase):
