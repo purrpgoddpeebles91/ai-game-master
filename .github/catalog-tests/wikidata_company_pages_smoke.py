@@ -1,0 +1,66 @@
+"""Responsive browser test for linked Wikidata company gameographies."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+import json,threading
+from playwright.sync_api import sync_playwright,expect
+
+root=Path(__file__).resolve().parents[2]
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*args): pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=root))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+def fixture(route):
+ parsed=urlparse(route.request.url)
+ if parsed.netloc=='query.wikidata.org':
+  payload={'results':{'bindings':[
+   {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Developer'}},
+   {'game':{'value':'http://www.wikidata.org/entity/Q998'},'gameLabel':{'value':'Side Quest'},'role':{'value':'Publisher'}},
+   {'game':{'value':'http://www.wikidata.org/entity/Q999'},'gameLabel':{'value':'Example Adventure'},'role':{'value':'Publisher'}}
+  ]}}
+ elif parsed.path.endswith('/Special:EntityData/Q193559.json'):
+  payload={'entities':{'Q193559':{'labels':{'en':{'value':'Valve Corporation'}},'descriptions':{'en':{'value':'American video game developer and publisher'}},'claims':{}}}}
+ elif parsed.path.endswith('/Special:EntityData/Q999.json'):
+  payload={'entities':{'Q999':{'labels':{'en':{'value':'Example Adventure'}},'claims':{
+   'P178':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}],
+   'P123':[{'rank':'normal','mainsnak':{'snaktype':'value','datavalue':{'value':{'id':'Q193559'}}}}]
+  }}}}
+ elif parsed.path.endswith('/w/api.php'):
+  payload={'entities':{'Q193559':{'labels':{'en':{'value':'Valve Corporation'}}}}}
+ else:
+  route.abort();return
+ route.fulfill(status=200,content_type='application/json',body=json.dumps(payload),headers={'access-control-allow-origin':'*'})
+with sync_playwright() as p:
+ browser=p.chromium.launch()
+ errors=[]
+ try:
+  for width in (320,390,768):
+   context=browser.new_context(viewport={'width':width,'height':900},is_mobile=width<600,has_touch=width<600)
+   page=context.new_page();page.on('pageerror',lambda error:errors.append(str(error)))
+   page.route('https://www.wikidata.org/**',fixture);page.route('https://query.wikidata.org/**',fixture)
+   page.goto(url+'#entity/Q193559',wait_until='domcontentloaded')
+   expect(page.locator('#wikidataEntityContent')).to_contain_text('Valve Corporation')
+   expect(page.locator('#wikidataEntityContent')).to_contain_text('Example Adventure')
+   expect(page.locator('#wikidataEntityContent')).to_contain_text('Side Quest')
+   expect(page.locator('#wikidataEntityContent')).to_contain_text('Up to 50 matching')
+   assert page.locator('#wikidataEntityGames [data-detail="wikidata-Q999"]').count()==1,'duplicate claim rows should collapse to one game card'
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'page overflows at {width}px'
+   # A linked entity result can be saved using the existing library format.
+   page.locator('#wikidataEntityGames [data-save="wikidata-Q999"]').click()
+   saved=page.evaluate("JSON.parse(localStorage.getItem('agm:shelf')||'{}')['wikidata-Q999']")
+   assert saved and saved['title']=='Example Adventure' and saved['provider']=='Wikidata · CC0',saved
+   page.locator('#wikidataEntityGames [data-detail="wikidata-Q999"]').click()
+   panel=page.locator('#wikidataPeoplePanel')
+   expect(panel).to_be_visible();expect(panel).to_contain_text('Valve Corporation')
+   expect(panel.locator('a[href="#entity/Q193559"]')).to_have_count(2)
+   expect(panel.locator('a[href="https://www.wikidata.org/wiki/Q193559"]')).to_have_count(2)
+   assert page.locator('#detail').evaluate('(d)=>d.scrollWidth<=d.clientWidth+1'),f'detail overflows at {width}px'
+   page.locator('#wikidataPeoplePanel a[href="#entity/Q193559"]').first.click()
+   expect(page.locator('#wikidataEntityContent')).to_contain_text('Valve Corporation')
+   context.close()
+  assert not errors,errors
+ finally:
+  browser.close();server.shutdown()
+print('PASS: entity page loads source-linked developer/publisher credits, deduplicates game roles, reuses private save/detail actions, and fits 320/390/768px without JS errors')
