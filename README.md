@@ -124,3 +124,7 @@ On **Next up**, name a personal shelf and save the ranked picks currently shown 
 ## v73: personal ratings and notes
 
 Open a listing’s detail card to add your own 1–5 rating and a short note. Saving them also puts the listing in your local backlog; its rating and note appear there, stay on this device, and travel with the existing library backup/export formats. **Next up** now gives higher-rated games more influence and lower-rated ones less, while unrated entries retain the previous neutral weighting. These are your own private tracking fields, not source reviews, and no play history or notes are uploaded.
+
+## v74: your own discovery tags
+
+On a listing’s detail card, add up to 12 short, comma-separated personal tags such as “cozy” or “puzzle.” They stay separate from indexed source tags and are stored only in this browser; they travel with the existing full-library backup. **Next up** uses them as explicit preference signals alongside source metadata, ratings and local progress. They do not alter the published catalog or get uploaded.

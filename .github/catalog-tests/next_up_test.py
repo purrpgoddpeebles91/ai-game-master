@@ -12,7 +12,9 @@ assert "id==='nextUpQuery'" in source and "data-next-up-more" in source
 assert 'nextUpCache=null' in source and "'shelf','sessions','local'" in source
 assert 'function saveNextUpShelf(form)' in source and 'data-next-up-more' in source
 assert 'function personalFields(raw)' in source and 'data-personal-entry' in source
-assert 'personalRating' in source and 'personalNote' in source and 'personalByUrl' in source
+assert 'personalRating' in source and 'personalNote' in source and 'personalTags' in source and 'personalByUrl' in source
+assert 'function normalizePersonalTags(raw)' in source
+assert 'normalizePersonalTags(e.personalTags)' in function
 assert 'ratingFactor' in function
 assert 'nothing is removed' in source
 helper_start = source.index('function addNextUpToCollection(')
@@ -23,7 +25,7 @@ node_test = r'''const vm=require('vm'),assert=require('assert');
 const fn=process.env.NEXT_UP_FN;
 function rank({shelf,sessions=[],entries}){
  const context={shelf,sessions,playStates:{want:'To explore',playing:'In progress',finished:'Completed',paused:'On hold'},
-  isPublication:e=>/^Gaming (?:magazine|comics)/i.test(e?.category||''),https:u=>typeof u==='string'&&u.startsWith('https:')?u:'',
+  isPublication:e=>/^Gaming (?:magazine|comics)/i.test(e?.category||''),normalizePersonalTags:e=>Array.isArray(e)?e.filter(Boolean).map(t=>t.toLowerCase()):[],https:u=>typeof u==='string'&&u.startsWith('https:')?u:'',
   all:()=>entries,nextUpCache:null};
  return vm.runInNewContext(fn+'\nnextUpRows()',context);
 }
@@ -51,6 +53,12 @@ const favoritePick={id:'favorite-pick',title:'Z Favorite Match',url:'https://gam
 const dislikedPick={id:'disliked-pick',title:'A Disliked Match',url:'https://games.test/disliked-pick',category:'Candidate',tags:['rare-disliked-tag']};
 const rated=rank({shelf:{[love.id]:love,[dislike.id]:dislike},entries:[favoritePick,dislikedPick]});
 assert.equal(rated[0].item.id,'favorite-pick','explicit high ratings strengthen matching tag signals over low-rated items');
+const explicit={id:'explicit-anchor',title:'Explicit',url:'https://games.test/explicit',category:'Game',tags:['source-tag'],personalTags:['cozy','puzzle']};
+const explicitPick={id:'explicit-pick',title:'Puzzle pick',url:'https://games.test/explicit-pick',category:'Utility',tags:['puzzle']};
+const explicitRows=rank({shelf:{[explicit.id]:explicit},entries:[explicitPick]});
+assert.equal(explicitRows.length,1,'a user-authored preference tag matches a loaded listing');
+assert(explicitRows[0].shared.some(t=>t.tag==='puzzle'));
+assert(!explicitRows[0].shared.some(t=>t.tag==='source-tag'),'source tags remain distinct from user-authored personal tags');
 const neutral=rank({shelf:{[love.id]:{...love,personalRating:null},[dislike.id]:{...dislike,personalRating:null}},entries:[favoritePick,dislikedPick]});
 assert.equal(neutral[0].item.id,'disliked-pick','unrated entries keep neutral legacy weighting and deterministic title order');
 const collectionFn=process.env.NEXT_UP_COLLECTION_FN;

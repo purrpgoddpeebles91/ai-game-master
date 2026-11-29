@@ -43,18 +43,27 @@ with sync_playwright() as p:
     expect(dialog.locator('#detailBody')).to_contain_text('Original listing')
     expect(dialog.locator('#detailBody')).to_contain_text('Source date')
     expect(dialog.locator('#detailBody')).to_contain_text('Last source check')
-    expect(dialog.locator('#personalMetaForm')).to_contain_text('Your rating and note stay in this browser')
+    expect(dialog.locator('#personalMetaForm')).to_contain_text('Your tags, for example cozy, puzzle')
+    expect(dialog.locator('#personalMetaForm')).to_contain_text('separate from source tags')
     expect(dialog.locator('#detailBody')).to_contain_text('Related in the loaded catalog')
     # Save a private rating/note from the detail view; it also places the listing in backlog.
     dialog.locator('#personalRating').select_option('5')
     dialog.locator('#personalNote').fill('Loved the crisp pixel art and quick start.')
+    dialog.locator('#personalTags').fill('Cozy, puzzle, short sessions, cozy')
     dialog.locator('#personalMetaForm button[type=submit]').click()
-    expect(page.locator('#toast')).to_contain_text('Your rating and note are saved in this browser')
+    expect(page.locator('#toast')).to_contain_text('Your rating, note and tags are saved in this browser')
     saved_personal=page.evaluate("JSON.parse(localStorage.getItem('agm:shelf'))")
     entry=next(iter(saved_personal.values()))
     assert entry['personalRating']==5 and entry['personalNote']=='Loved the crisp pixel art and quick start.'
+    assert entry['personalTags']==['cozy','puzzle','short sessions'], entry['personalTags']
     expect(dialog.locator('#personalRating')).to_have_value('5')
     expect(dialog.locator('#personalNote')).to_have_value('Loved the crisp pixel art and quick start.')
+    expect(dialog.locator('#personalTags')).to_have_value('cozy, puzzle, short sessions')
+    for width in (320,390,768):
+        page.set_viewport_size({'width':width,'height':844})
+        assert not page.evaluate('document.documentElement.scrollWidth>innerWidth'), f'detail tracking form overflows at {width}px'
+        assert dialog.evaluate('(d)=>d.getBoundingClientRect().width<=innerWidth'), f'detail dialog wider than viewport at {width}px'
+    page.set_viewport_size({'width':390,'height':844})
     # Assign to the personal shelf, and confirm local persistence.
     picker=dialog.locator('[data-collection-add]')
     expect(picker).to_be_visible()
@@ -112,6 +121,7 @@ with sync_playwright() as p:
     assert archive['backlog'][0]['playStatus']=='playing'
     assert archive['backlog'][0]['personalRating']==5
     assert archive['backlog'][0]['personalNote']=='Loved the crisp pixel art and quick start.'
+    assert archive['backlog'][0]['personalTags']==['cozy','puzzle','short sessions']
     assert archive['collections'][0]['items']==[archive['backlog'][0]['url']]
     assert len(archive['sessions'])==2
     assert any(s['title']=='TIC-80' and s['minutes']==45 and s['kind']=='play' for s in archive['sessions'])
@@ -123,10 +133,12 @@ with sync_playwright() as p:
     expect(page.locator('#toast')).to_contain_text('Restored 1 shelves, 2 backlog entries and 2 sessions')
     restored_personal=page.evaluate("Object.values(JSON.parse(localStorage.getItem('agm:shelf'))).find(x=>x.title==='TIC-80')")
     assert restored_personal['personalRating']==5 and restored_personal['personalNote']=='Loved the crisp pixel art and quick start.'
+    assert restored_personal['personalTags']==['cozy','puzzle','short sessions']
     page.goto(url+'#backlog', wait_until='domcontentloaded')
     page.locator('#backlogGrid [data-detail]').filter(has_text='TIC-80').click()
     expect(page.locator('#personalRating')).to_have_value('5')
     expect(page.locator('#personalNote')).to_have_value('Loved the crisp pixel art and quick start.')
+    expect(page.locator('#personalTags')).to_have_value('cozy, puzzle, short sessions')
     page.keyboard.press('Escape')
     page.goto(url+'#play-log', wait_until='domcontentloaded')
     expect(page.locator('#sessionList .sessionEntry')).to_have_count(2)
@@ -179,5 +191,5 @@ with sync_playwright() as p:
         overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
         assert not overflow, f'arcade horizontal overflow at {width}px: {page.evaluate("[document.documentElement.scrollWidth,window.innerWidth]")}' 
     assert not errors, errors
-    print('PASS: responsive 320/390/768px collection + session log + arcade layouts; search/detail/related picks; personal rating/note persistence and backup/restore; backlog + collection backup/restore/session journal roundtrip/removal; all 21 machines and 48 skins; wheel/gacha/plinko draws; no JS errors')
+    print('PASS: responsive 320/390/768px collection + session log + arcade layouts; search/detail/related picks; private rating/note/tag persistence and backup/restore; backlog + collection backup/restore/session journal roundtrip/removal; all 21 machines and 48 skins; wheel/gacha/plinko draws; no JS errors')
     context.close(); browser.close(); server.shutdown()
