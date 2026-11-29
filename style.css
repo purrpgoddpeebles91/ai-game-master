@@ -194,3 +194,19 @@ body[data-section=next-up]{--room:#a4d1ac}
 
 /* v108: direct game-to-game metadata links. */
 .wikidataSequenceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.wikidataSequenceGrid>div{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:#111b29}.wikidataSequenceGrid strong{display:block;color:#d9f8ed}.wikidataSequenceGrid ul{margin:8px 0 0;padding-left:18px}.wikidataSequenceGrid li+li{margin-top:7px}.wikidataSequenceGrid a{color:var(--aqua);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.wikidataSequence h3{margin:.2rem 0 .65rem}@media(max-width:575px){.wikidataSequenceGrid{grid-template-columns:1fr}}
+
+/* v109: original combined-claim game search */
+.advancedIntro{border-left:4px solid var(--accent,#d68a42)}
+.advancedFacets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.advancedFacet{min-width:0}.advancedFacet>label{font-size:1.15rem;font-weight:700;display:block;margin-bottom:12px}
+.advancedFind{display:flex;gap:8px;align-items:stretch}.advancedFind input{min-width:0;flex:1;width:100%}.advancedFind button{flex-shrink:0}
+.advancedSelected{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;min-height:36px;overflow-wrap:anywhere}
+.advancedChosen{font-weight:600}.advancedChosen small{font-weight:400;opacity:.7;margin-left:6px}
+.advancedOptions{display:grid;gap:8px;margin-top:12px}.advancedOption{text-align:left;white-space:normal;display:grid;gap:4px;width:100%;overflow-wrap:anywhere}.advancedOption small{font-weight:400}
+.advancedYears{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.advancedYears label{display:grid;gap:8px;flex:1;min-width:100px}.advancedYears input{min-width:0;width:100%}
+.advancedShare{margin-top:20px}.advancedShare:not([hidden]){display:grid;gap:8px}.advancedShare input{width:100%;min-width:0}
+.advancedApplied{font-size:.9rem;overflow-wrap:anywhere;color:var(--muted)}
+#advancedStatus{margin:16px 0;line-height:1.6}#advancedQuery[hidden],#advancedMore[hidden]{display:none}
+@media(max-width:640px){.advancedFacets{grid-template-columns:1fr}.advancedFind{gap:6px}.advancedFacet{padding:18px}}
+.advancedFind input,.advancedYears input,.advancedShare input{background:var(--panel,#101b28);color:var(--text,#edf4f2);border:1px solid var(--line,#364550);border-radius:10px;padding:12px;font:inherit;min-height:44px}
+.advancedFind input:focus,.advancedYears input:focus,.advancedShare input:focus{outline:2px solid var(--accent,#c8df7d);outline-offset:2px}

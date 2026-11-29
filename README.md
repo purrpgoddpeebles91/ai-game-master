@@ -1,5 +1,11 @@
 # ProbyGames — Game Database & Tracker
 
+## v109: combine platform, genre, company and date filters
+
+Open **Browse → Advanced game search** (`#advanced`). Select Wikidata entity records for platform, genre, developer and/or publisher; add optional inclusive publication years. Search requests a live intersection of direct Wikidata claims on records directly typed as video games. It loads 25 unique records at a time with a stable record-URI cursor, source-query link, retryable pagination, and ordinary inspect/save/compare controls. No private tracker data is sent. Entity lookup is generic Wikidata search, so check the descriptions and QIDs before selection. “Make search link” produces a portable URL containing only the chosen filters; opening it restores the form without automatically querying Wikidata.
+
+Dates match any direct publication claim on a game, not necessarily its first release or a date paired with the chosen platform; the displayed source date is the earliest listed claim from that record. Missing, indirect and differently modeled claims may omit games. ID ordering is not a popularity ranking, the endpoint may time out, and live edits can shift later pages. No proprietary databases, artwork, videos or game files are imported. Existing library, collection and backup formats are unchanged. The PWA shell is versioned to v109.
+
 ## v108: explore direct game-sequence claims
 
 Game details now show Wikidata “follows” (P155) and “followed by” (P156) links when present. Each linked record opens a focused page so you can continue exploring the graph. These are direct community-maintained claims, not a complete or authoritative release chronology; no MobyGames database or protected content is imported.

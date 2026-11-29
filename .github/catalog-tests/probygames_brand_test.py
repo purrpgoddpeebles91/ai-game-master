@@ -10,7 +10,7 @@ assert 'Database' in html and 'Discover' in html and 'My games' in html
 assert 'AI GAME MASTER' not in html and 'Cartridge Club' not in html
 assert 'Launch ProbyGames from the new Home Screen icon.' in html
 assert manifest['name']=='ProbyGames — Game Database & Tracker' and manifest['short_name']=='ProbyGames'
-assert 'v=108' in html and 'sw.js?v=108' in pwa and "agm-shell-v108" in sw
+assert 'v=109' in html and 'sw.js?v=109' in pwa and "agm-shell-v109" in sw
 assert 'ProbyGames identity' in css
 assert 'PROBYGAMES / THE PLAY INDEX' in (root/'magazine.js').read_text()
 assert 'PROBYGAMES / WORLD CATALOG' in (root/'world-catalog.js').read_text()
