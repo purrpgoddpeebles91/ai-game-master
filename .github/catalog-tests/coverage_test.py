@@ -33,7 +33,7 @@ assert 'First seen in selected-source log' in app and "e.source==='discovery'?e.
 log=json.loads((root/'catalog/discovery-log.json').read_text())
 assert log['entries'] and all(isinstance(e.get('id'),str) and isinstance(e.get('title'),str) and e.get('url','').startswith('https://') for e in log['entries'])
 assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v74' in sw
-assert 'v=73' in manifest['icons'][0]['src'] and 'v=73' in manifest['icons'][1]['src']
+assert 'v=74' in manifest['icons'][0]['src'] and 'v=74' in manifest['icons'][1]['src']
 assert 'sw.js?v=74' in (root/'pwa.js').read_text()
 assert "case 'play-log':playLog()" in app and 'normalizeSession' in app and 'collectionBackup' in app
 ElementTree.parse(root/'icon.svg')
