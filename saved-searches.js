@@ -5,12 +5,12 @@ window.ProbySavedSearches=(()=>{
  const cleanName=x=>typeof x==='string'?x.trim().replace(/\s+/g,' ').slice(0,64):'';
  function normalize(raw){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid saved filters.');
-  const f={platform:null,genre:null,developer:null,publisher:null,from:'',to:''};
+  const f={platform:null,genre:null,developer:null,publisher:null,from:'',to:'',sort:'id'};
   for(const k of ['platform','genre','developer','publisher'])if(raw[k]!=null){if(!/^Q[1-9][0-9]{0,14}$/.test(raw[k]?.id)||typeof raw[k]?.label!=='string')throw Error('Invalid saved entity.');f[k]={id:raw[k].id,label:raw[k].label.slice(0,120)}}
   for(const k of ['from','to']){if(raw[k]!=null&&typeof raw[k]!=='string')throw Error('Invalid saved year.');f[k]=raw[k]||''}
-  ProbyAdvanced.query(f);return f;
+  if(raw.sort!=null){if(!['id','oldest','newest'].includes(raw.sort))throw Error('Invalid saved order.');f.sort=raw.sort}ProbyAdvanced.query(f);return f;
  }
- const identity=f=>JSON.stringify([f.platform?.id||'',f.genre?.id||'',f.developer?.id||'',f.publisher?.id||'',f.from,f.to]);
+ const identity=f=>JSON.stringify([f.platform?.id||'',f.genre?.id||'',f.developer?.id||'',f.publisher?.id||'',f.from,f.to,f.sort||'id']);
  function read(){const text=localStorage.getItem(KEY);if(!text)return [];const rows=JSON.parse(text);if(!Array.isArray(rows)||rows.length>LIMIT)throw Error('Saved searches could not be read. Existing data has not been changed.');return rows.map(r=>{const name=cleanName(r?.name);if(!name)throw Error('Invalid saved search name.');return {name,filters:normalize(r.filters)}})}
  function write(rows){localStorage.setItem(KEY,JSON.stringify(rows))}
  function status(text){const el=document.getElementById('savedSearchStatus');if(el)el.textContent=text}

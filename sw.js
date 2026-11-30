@@ -1,4 +1,4 @@
-const CACHE='agm-shell-v110';
+const CACHE='agm-shell-v111';
 const ASSETS=['./','index.html','style.css','app.js','advanced-search.js','saved-searches.js','coverage.js','react-shell.js','pwa.js','icon.svg','icon-192.png','icon-512.png','orbit.svg','manifest.webmanifest','snapshot.json','magazine.css','magazine-data.js','magazine.js','feedback.js','world-catalog.js','CATALOG-NOTICE.md'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

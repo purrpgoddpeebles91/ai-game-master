@@ -1,5 +1,10 @@
 # ProbyGames — Game Database & Tracker
 
+## v111: chronological discovery across advanced results
+
+Advanced search can order the entire matching query by each game’s earliest direct Wikidata publication date, in either direction. Date ordering omits undated records; dates span platforms and regions and are not a verified original release chronology or an upcoming-release feed. A keyset cursor combines date and record ID so ties cross page boundaries. Existing record-ID order remains available and includes undated records. Search links and local search bookmarks preserve the chosen order; older bookmarks default to record ID. No library data is migrated or sent, and no external media or proprietary catalog is imported.
+
+
 ## v110: keep a private discovery-search library
 
 Advanced game search now keeps up to 24 named filter combinations in this browser. Restore filters without running a query, rename or remove bookmarks, and share filter-only links. Separate JSON search exports can be imported in another browser; imports validate the whole file, merge without overwriting existing searches, and skip duplicate combinations. Invalid files, unavailable storage, or capacity limits leave existing saves unchanged. Searches do not monitor games or refresh automatically. This search library is separate from existing library backups; game saves and collection formats are unchanged. No external catalog or media is imported. The PWA shell is versioned to v110.

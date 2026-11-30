@@ -42,7 +42,7 @@ with sync_playwright() as p:
    page.locator('[data-search-remove]').last.click();expect(page.locator('.savedSearchCard')).to_have_count(1)
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
    assert page.evaluate("JSON.parse(localStorage.getItem('agm:shelf')).legacy.title")=='Keep';assert page.evaluate("JSON.parse(localStorage.getItem('agm:collections'))[0].items[0]")=='legacy'
-   if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'proby-v110-{width}.png'),full_page=True)
+   if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'proby-v111-{width}.png'),full_page=True)
    # Corrupt storage and write failures must not silently replace existing data.
    page.evaluate("localStorage.setItem('agm:saved-searches','broken')");page.reload();expect(page.locator('#savedSearchStatus')).to_contain_text('Existing data has not been changed');page.locator('#savedSearchName').fill('Do not overwrite');page.locator('#savedSearchSave').click();assert page.evaluate("localStorage.getItem('agm:saved-searches')")=='broken'
    page.evaluate("localStorage.removeItem('agm:saved-searches')");page.reload();page.evaluate("()=>{Storage.prototype.setItem=function(){throw new DOMException('full','QuotaExceededError')}}");page.locator('#savedSearchName').fill('Blocked');page.locator('#savedSearchSave').click();expect(page.locator('#savedSearchStatus')).to_contain_text('could not save');expect(page.locator('.savedSearchCard')).to_have_count(0)
