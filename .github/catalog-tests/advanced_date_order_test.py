@@ -3,7 +3,7 @@ from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from urllib.parse import parse_qs,urlparse
-import threading,json
+import threading,json,tempfile
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[2]
 class Quiet(SimpleHTTPRequestHandler):
@@ -39,7 +39,7 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert page.evaluate("ProbyAdvanced.decode('sort=invalid').sort")=='id'
   assert page.evaluate("(()=>{try{ProbyAdvanced.query({platform:{id:'Q188642',label:'GBA'},sort:'oldest'},'bad|Q1');return false}catch{return true}})()")
-  if width in (390,1440):page.screenshot(path=f'/home/user/workspace/ProbyGames-v111-{width}.png',full_page=True)
+  if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'ProbyGames-v111-{width}.png'),full_page=True)
   assert not errors,errors;c.close()
  b.close()
 server.shutdown()
