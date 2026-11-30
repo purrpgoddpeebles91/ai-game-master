@@ -19,7 +19,9 @@ expected={
 }
 for folder,count in expected.items():
  meta=json.loads((root/'catalog'/folder/'index.json').read_text())
- assert meta['count']==count,(folder,meta['count'])
+ assert meta['count']>=count,(folder,meta['count'])
+ actual=sum(len(json.loads((root/'catalog'/folder/'titles'/f'{key}.json').read_text())) for key in meta['keys'])
+ assert meta['count']==actual,(folder,meta['count'],actual)
 assert all(s in source for s in ['index.json','refresh-status.json','discovery-log.json','not a full-web crawl','no automatic run recorded','Gaming magazine','Gaming comics & manga'])
 index=json.loads((root/'catalog/index.json').read_text())
 rows=[]
@@ -32,9 +34,9 @@ assert "case 'new':void newFinds()" in app and 'normalizeDiscoveryLog' in app an
 assert 'First seen in selected-source log' in app and "e.source==='discovery'?e.provider" in app
 log=json.loads((root/'catalog/discovery-log.json').read_text())
 assert log['entries'] and all(isinstance(e.get('id'),str) and isinstance(e.get('title'),str) and e.get('url','').startswith('https://') for e in log['entries'])
-assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v109' in sw
+assert "'coverage.js'" in sw and 'discovery-log' in sw and 'agm-shell-v110' in sw
 assert 'v=87' in manifest['icons'][0]['src'] and 'v=87' in manifest['icons'][1]['src']
-assert 'sw.js?v=109' in (root/'pwa.js').read_text()
+assert 'sw.js?v=110' in (root/'pwa.js').read_text()
 assert "case 'play-log':playLog()" in app and 'normalizeSession' in app and 'collectionBackup' in app
 ElementTree.parse(root/'icon.svg')
 for size in (192,512):

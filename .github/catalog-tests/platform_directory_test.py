@@ -29,10 +29,10 @@ with sync_playwright() as p:
    page=context.new_page();page.on('pageerror',lambda error:errors.append(str(error)))
    page.goto(url+'#platforms',wait_until='domcontentloaded')
    expect(page.locator('#platformDirectoryCount')).to_contain_text('663 indexed')
-   expect(page.locator('#platformDirectoryStats')).to_contain_text('177,686 game records')
+   expect(page.locator('#platformDirectoryStats')).to_contain_text(f"{meta['count']:,} game records")
    first=page.locator('#platformDirectoryGrid article').first
    expect(first).to_contain_text('Microsoft Windows')
-   expect(first).to_contain_text('138,422 linked game records')
+   expect(first).to_contain_text(f"{meta['platformCounts']['Q1406']:,} linked game records")
    search=page.get_by_role('searchbox',name='Search platform names')
    search.fill('Nintendo Entertainment System')
    nes=page.locator('#platformDirectoryGrid article').filter(has_text='Nintendo Entertainment System').filter(has_text='Q172742')

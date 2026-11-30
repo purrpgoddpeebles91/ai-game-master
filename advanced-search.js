@@ -42,7 +42,9 @@ window.ProbyAdvanced=(()=>{
   $('#advancedForm').addEventListener('click',e=>{const find=e.target.closest('[data-advanced-find]');if(find)void findEntity(find.dataset.advancedFind);const pick=e.target.closest('[data-advanced-pick]');if(pick){const key=pick.dataset.advancedPick,row=resultsByFacet[key]?.[Number(pick.dataset.index)];if(row){draft[key]={id:row.id,label:String(row.label||row.id).slice(0,120)};selected(key);$('#advancedOptions-'+key).innerHTML='';setStatus('Filters changed. Search games to apply them.')}}const clear=e.target.closest('[data-advanced-clear]');if(clear){draft[clear.dataset.advancedClear]=null;selected(clear.dataset.advancedClear);setStatus('Filters changed. Search games to apply them.')}});
   for(const [key] of facets)$('#advancedFind-'+key).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void findEntity(key)}};
   $('#advancedReset').onclick=()=>{draft=blank();applied=null;entries=[];cursor='';hasMore=false;historyUrl(draft);show('')};
+  window.ProbySavedSearches?.mount();
   $('#advancedShare').onclick=()=>{try{const f=current();historyUrl(f);$('#advancedShareBox').hidden=false;$('#advancedShareUrl').select();setStatus('Copy the URL below. It shares only these search filters, not your library.')}catch(e){setStatus(e.message)}};
  }
- return {show,lookup:id=>entries.find(e=>e.id===id),query,decode,encode};
+ function restore(f){++serial;busy=false;draft=blank();applied=null;entries=[];cursor='';hasMore=false;const value=encode(f);window.history.replaceState(null,'',location.href.split('#')[0]+'#advanced/'+value);show(value);setStatus('Saved filters restored. Search games to fetch current records; nothing has been queried yet.')}
+ return {filters:current,restore,summary,show,lookup:id=>entries.find(e=>e.id===id),query,decode,encode};
 })();

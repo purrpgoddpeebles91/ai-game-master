@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v110: keep a private discovery-search library
+
+Advanced game search now keeps up to 24 named filter combinations in this browser. Restore filters without running a query, rename or remove bookmarks, and share filter-only links. Separate JSON search exports can be imported in another browser; imports validate the whole file, merge without overwriting existing searches, and skip duplicate combinations. Invalid files, unavailable storage, or capacity limits leave existing saves unchanged. Searches do not monitor games or refresh automatically. This search library is separate from existing library backups; game saves and collection formats are unchanged. No external catalog or media is imported. The PWA shell is versioned to v110.
+
 ## v109: combine platform, genre, company and date filters
 
 Open **Browse → Advanced game search** (`#advanced`). Select Wikidata entity records for platform, genre, developer and/or publisher; add optional inclusive publication years. Search requests a live intersection of direct Wikidata claims on records directly typed as video games. It loads 25 unique records at a time with a stable record-URI cursor, source-query link, retryable pagination, and ordinary inspect/save/compare controls. No private tracker data is sent. Entity lookup is generic Wikidata search, so check the descriptions and QIDs before selection. “Make search link” produces a portable URL containing only the chosen filters; opening it restores the form without automatically querying Wikidata.

@@ -15,7 +15,7 @@ checks={
  'results are deduplicated, QID-validated, and visibly partial': 'wikidata-engine:${id}' in app and 'seen.has(id)' in app and 'not exhaustive coverage' in app and 'may omit games or engine claims' in app,
  'route guards malformed entities and offers retry on load failure': "case 'engines':wikidataEnginesView(k);break" in app and 'data-wikidata-engine-retry' in app and "route()[0]==='engines'" in app,
  'engine discovery feature preserves CC0 provenance and limitation': 'Wikidata · CC0' in app and 'software-engine (P408)' in app and 'does not verify that a game runs' in app,
- 'current shell refreshes installed assets and cache': all(x in html for x in ('app.js?v=109','style.css?v=109','pwa.js?v=109')) and "register('sw.js?v=109'" in pwa and "const CACHE='agm-shell-v109'" in sw,
+ 'current shell refreshes installed assets and cache': all(x in html for x in ('app.js?v=110','style.css?v=110','pwa.js?v=110')) and "register('sw.js?v=110'" in pwa and "const CACHE='agm-shell-v110'" in sw,
  'engine test is in deployment CI': 'wikidata_engines_test.py' in workflow,
  'release notes document scope and licensing': 'v106: browse games by listed engine' in readme and 'Wikidata CC0' in readme,
  'local collection storage and backup schema stay intact': 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,
