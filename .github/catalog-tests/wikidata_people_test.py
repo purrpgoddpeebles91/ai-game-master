@@ -15,7 +15,7 @@ checks={
  'missing values stay distinct from no credit': 'Not listed in this Wikidata record.' in app and 'not that no credit exists' in app,
  'retry is available when the source is unavailable': 'data-wikidata-people-retry' in app and "'wikidataPeopleRetry' in d" in app,
  'credit panel layout is responsive': '.wikidataPeopleGrid' in style and '@media(max-width:420px)' in style,
- 'modified assets and service worker are cache-busted': 'app.js?v=111' in index and 'style.css?v=111' in index and "register('sw.js?v=111'" in pwa and "const CACHE='agm-shell-v111'" in sw,
+ 'modified assets and service worker are cache-busted': 'app.js?v=112' in index and 'style.css?v=112' in index and "register('sw.js?v=112'" in pwa and "const CACHE='agm-shell-v112'" in sw,
 }
 for label,ok in checks.items(): print(('PASS' if ok else 'FAIL')+': '+label)
 assert all(checks.values()),'Wikidata people reference contract failed'

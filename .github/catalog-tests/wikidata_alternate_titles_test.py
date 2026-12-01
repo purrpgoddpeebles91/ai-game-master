@@ -16,7 +16,7 @@ checks={
  'empty and failed lookups are explicit and retryable': 'No alternate-title aliases are listed in this Wikidata record.' in app and 'data-wikidata-alias-retry' in app and 'wikidataAliasRetry' in app,
  'stale responses cannot overwrite another detail record': "$('#detailBody')?.dataset.detailEntryId!==entryId" in app,
  'aliases have a narrow-screen-friendly layout': '.wikidataAlternateTitles ul' in style and '.wikidataAliasLanguage' in style and '@media(max-width:420px)' in style,
- 'v111 assets and service worker invalidate the prior shell': 'app.js?v=111' in html and 'style.css?v=111' in html and "register('sw.js?v=111'" in pwa and "const CACHE='agm-shell-v111'" in sw,
+ 'v112 assets and service worker invalidate the prior shell': 'app.js?v=112' in html and 'style.css?v=112' in html and "register('sw.js?v=112'" in pwa and "const CACHE='agm-shell-v112'" in sw,
  'feature runs in deployment CI': 'wikidata_alternate_titles_test.py' in workflow,
  'private collection data and backup schema are unchanged': "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,
 }

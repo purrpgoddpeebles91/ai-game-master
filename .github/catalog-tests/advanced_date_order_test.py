@@ -39,7 +39,7 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   assert page.evaluate("ProbyAdvanced.decode('sort=invalid').sort")=='id'
   assert page.evaluate("(()=>{try{ProbyAdvanced.query({platform:{id:'Q188642',label:'GBA'},sort:'oldest'},'bad|Q1');return false}catch{return true}})()")
-  if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'ProbyGames-v111-{width}.png'),full_page=True)
+  if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'ProbyGames-v112-{width}.png'),full_page=True)
   assert not errors,errors;c.close()
  b.close()
 server.shutdown()

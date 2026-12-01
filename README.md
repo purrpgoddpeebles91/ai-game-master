@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v112: refine discovery by mode, engine and series
+
+Advanced search now intersects direct Wikidata game-mode (P404), software-engine (P408) and series-membership (P179) claims with its existing platform, genre, company and publication filters. Mode, engine and series browse pages have a “Refine in advanced search” link that carries the selected entity into the form without running a query. These filters work with both date orders, stable pagination, filter-only links, local bookmarks and search JSON export/import; older links and bookmarks remain valid. No game-library data is migrated or sent. The filters describe community metadata, not current multiplayer service availability, edition-specific support or engine-version compatibility; missing claims may omit games. No proprietary catalogs or media are imported.
+
 ## v111: chronological discovery across advanced results
 
 Advanced search can order the entire matching query by each game’s earliest direct Wikidata publication date, in either direction. Date ordering omits undated records; dates span platforms and regions and are not a verified original release chronology or an upcoming-release feed. A keyset cursor combines date and record ID so ties cross page boundaries. Existing record-ID order remains available and includes undated records. Search links and local search bookmarks preserve the chosen order; older bookmarks default to record ID. No library data is migrated or sent, and no external media or proprietary catalog is imported.
