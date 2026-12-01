@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlparse
 import json, threading, tempfile
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[2]
-assert 'advanced-search.js?v=112' in (ROOT/'index.html').read_text()
+assert 'advanced-search.js?v=113' in (ROOT/'index.html').read_text()
 assert "'advanced-search.js'" in (ROOT/'sw.js').read_text()
 assert "case 'advanced':window.ProbyAdvanced.show(k);break;" in (ROOT/'app.js').read_text()
 class Quiet(SimpleHTTPRequestHandler):
@@ -59,8 +59,8 @@ with sync_playwright() as p:
    before=len(queries);page.reload(wait_until='domcontentloaded');expect(page.locator('#advancedSelected-platform')).to_contain_text('Game Boy Advance');expect(page.locator('#advancedFrom')).to_have_value('1990');assert len(queries)==before
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'page overflow {width}'
    assert page.evaluate("JSON.parse(localStorage.getItem('agm:collections'))[0].items[0]")=='legacy'
-   if width==390:page.screenshot(path=str(Path(tempfile.gettempdir())/'proby-v112-mobile.png'),full_page=True)
-   if width==1440:page.screenshot(path=str(Path(tempfile.gettempdir())/'proby-v112-desktop.png'),full_page=True)
+   if width==390:page.screenshot(path=str(Path(tempfile.gettempdir())/'proby-v113-mobile.png'),full_page=True)
+   if width==1440:page.screenshot(path=str(Path(tempfile.gettempdir())/'proby-v113-desktop.png'),full_page=True)
    page.locator('#advancedReset').click();expect(page.locator('#advancedSelected-platform')).to_contain_text('No platform');expect(page.locator('#advancedCount')).to_have_text('0 loaded records')
    # All four facets are ANDed; entity injection and malformed cursors cannot enter SPARQL.
    checks=page.evaluate('''()=>{const f=ProbyAdvanced.decode('platform=Q188642&genre=Q100&developer=Q200&publisher=Q300&from=2000&to=2001');const q=ProbyAdvanced.query(f);let bad=false;try{ProbyAdvanced.query({...f,platform:{id:'Q1.} UNION {?x ?y ?z}',label:'bad'}})}catch{bad=true}return {q,bad,decoded:ProbyAdvanced.decode('platform=Q0&genre=Q1%22&from=oops')}}''')

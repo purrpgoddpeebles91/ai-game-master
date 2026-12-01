@@ -15,7 +15,7 @@ checks={
  'page names its direct relation scope and avoids claiming a canonical chronology': 'Direct Wikidata “follows” (P155)' in app and 'do not establish a canonical release order' in app and 'community-maintained metadata claims' in app,
  'failed loads and invalid QID routes have safe recovery': 'data-wikidata-sequence-retry' in app and 'data-wikidata-sequence-page-retry' in app and "route()[0]==='sequence'" in app,
  'mobile styling is present and local backup contract is unchanged': '.wikidataSequenceGrid' in style and '@media(max-width:575px){.wikidataSequenceGrid{grid-template-columns:1fr}}' in style and 'function collectionBackup(){' in app and "schema:'ai-game-master-collections',version:1" in app and 'function restoreCollections(raw)' in app,
- 'shell and service-worker cache are versioned to v112': all(x in html for x in ('app.js?v=112','style.css?v=112','pwa.js?v=112')) and "register('sw.js?v=112'" in pwa and "const CACHE='agm-shell-v112'" in sw,
+ 'shell and service-worker cache are versioned to v113': all(x in html for x in ('app.js?v=113','style.css?v=113','pwa.js?v=113')) and "register('sw.js?v=113'" in pwa and "const CACHE='agm-shell-v113'" in sw,
  'responsive feature test is included in deployment CI': 'wikidata_game_sequence_test.py' in workflow,
  'release notes describe the new original feature and source limitations': 'v108: explore direct game-sequence claims' in readme and 'no MobyGames database or protected content is imported' in readme,
 }

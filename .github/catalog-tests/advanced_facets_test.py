@@ -53,7 +53,7 @@ with sync_playwright() as p:
    safe=page.evaluate('''()=>{let bad=0;for(const k of ['mode','engine','series']){try{ProbyAdvanced.query({[k]:{id:'Q1} UNION',label:'bad'}})}catch{bad++}}return bad}''');assert safe==3
    assert page.evaluate("JSON.parse(localStorage.getItem('agm:shelf')).keep.title")=='Untouched'
    assert page.evaluate("JSON.parse(localStorage.getItem('agm:collections'))[0].name")=='Keep'
-   if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'ProbyGames-v112-facets-{width}.png'),full_page=True)
+   if width in (390,1440):page.screenshot(path=str(Path(tempfile.gettempdir())/f'ProbyGames-v113-facets-{width}.png'),full_page=True)
    # Each browse page restores its source entity without an implicit advanced query.
    for route,key in [('modes','mode'),('engines','engine'),('series','series')]:
     ident,label,prop=entities[key];page.goto(base+'#'+route+'/'+ident);refine=page.locator('[data-refine-discovery]');expect(refine).to_be_visible();before=len(queries);refine.click();expect(page.locator('#advancedSelected-'+key)).to_contain_text(ident);assert len(queries)==before

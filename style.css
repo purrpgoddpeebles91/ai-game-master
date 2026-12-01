@@ -215,3 +215,5 @@ body[data-section=next-up]{--room:#a4d1ac}
 /* Chronological discovery controls fit narrow phone screens. */
 #advancedSort{display:block;width:100%;min-width:0;max-width:100%;margin-top:.5rem;white-space:normal}
 #advancedSort{background:var(--panel,#101b28);color:var(--text,#edf4f2);border:1px solid var(--line,#364550);border-radius:10px;padding:12px;font:inherit;min-height:48px;margin-bottom:12px}
+/* v113 — portable discovery result snapshot */
+.advancedExport{border:1px solid var(--line,#364550);border-left:3px solid var(--accent,#c8df7d);border-radius:12px;padding:18px;background:rgba(128,150,140,.045)}.advancedExport h3{margin:0 0 8px}.advancedExport p{max-width:76ch;line-height:1.65}.advancedExport .row{flex-wrap:wrap;gap:10px}.advancedExport button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:420px){.advancedExport{padding:14px}.advancedExport .row button{width:100%}}

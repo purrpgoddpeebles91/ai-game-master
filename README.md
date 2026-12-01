@@ -1,5 +1,9 @@
 # ProbyGames — Game Database & Tracker
 
+## v113: portable discovery results
+
+Advanced search exports the loaded result set as structured JSON or spreadsheet-friendly UTF-8 CSV. Both retain applied filters (not unsubmitted form edits), source links, query links, retrieval time and scope; JSON also records whether more pages were available or the last page failed. CSV repeats that context per record and neutralizes formula-like values. Exports are local, fetch no extra records, omit all private library data, and do not imply a complete catalogue. The export buttons remain disabled during loading or when no records are loaded. Existing saved-search bookmarks and library backups remain separate and unchanged.
+
 ## v112: refine discovery by mode, engine and series
 
 Advanced search now intersects direct Wikidata game-mode (P404), software-engine (P408) and series-membership (P179) claims with its existing platform, genre, company and publication filters. Mode, engine and series browse pages have a “Refine in advanced search” link that carries the selected entity into the form without running a query. These filters work with both date orders, stable pagination, filter-only links, local bookmarks and search JSON export/import; older links and bookmarks remain valid. No game-library data is migrated or sent. The filters describe community metadata, not current multiplayer service availability, edition-specific support or engine-version compatibility; missing claims may omit games. No proprietary catalogs or media are imported.
