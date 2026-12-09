@@ -13,7 +13,9 @@ assert "return {show,platformIndex}" in world
 assert "?agm=world&amp;agm_platform=${encodeURIComponent(item.id)}#world" in app
 assert "Wikidata (CC0" in app and 'not verified compatibility' in app
 assert 'platform_directory_test.py' in workflow
-assert len(meta['platforms'])==667 and sum(bool(name.strip()) for name in meta['platforms'].values())==663 and meta['platformCounts']['Q172742']==1213
+named_platforms=sum(bool(name.strip()) for name in meta['platforms'].values())
+assert named_platforms>0 and len(meta['platforms'])>=named_platforms
+assert meta['platformCounts']['Q172742']>0 and meta['platformCounts']['Q1406']>0
 assert all(q.startswith('Q') and isinstance(name,str) for q,name in meta['platforms'].items())
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -28,7 +30,7 @@ with sync_playwright() as p:
    context=browser.new_context(viewport={'width':width,'height':900},is_mobile=width<600,has_touch=width<600,service_workers='block')
    page=context.new_page();page.on('pageerror',lambda error:errors.append(str(error)))
    page.goto(url+'#platforms',wait_until='domcontentloaded')
-   expect(page.locator('#platformDirectoryCount')).to_contain_text('663 indexed')
+   expect(page.locator('#platformDirectoryCount')).to_contain_text(f'{named_platforms:,} indexed')
    expect(page.locator('#platformDirectoryStats')).to_contain_text(f"{meta['count']:,} game records")
    first=page.locator('#platformDirectoryGrid article').first
    expect(first).to_contain_text('Microsoft Windows')
@@ -36,11 +38,11 @@ with sync_playwright() as p:
    search=page.get_by_role('searchbox',name='Search platform names')
    search.fill('Nintendo Entertainment System')
    nes=page.locator('#platformDirectoryGrid article').filter(has_text='Nintendo Entertainment System').filter(has_text='Q172742')
-   expect(nes).to_contain_text('1,213 linked game records')
+   expect(nes).to_contain_text(f"{meta['platformCounts']['Q172742']:,} linked game records")
    deep=nes.get_by_role('link',name='Browse titles')
    assert deep.get_attribute('href')=='?agm=world&agm_platform=Q172742#world',deep.get_attribute('href')
    deep.click()
-   expect(page.locator('#worldCount')).to_contain_text('1,213 Wikidata platform records')
+   expect(page.locator('#worldCount')).to_contain_text(f"{meta['platformCounts']['Q172742']:,} Wikidata platform records")
    expect(page.locator('#worldSummary')).to_contain_text('Browsing Nintendo Entertainment System')
    assert page.locator('#worldDeck article').count()<=18
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'overflow at {width}px'

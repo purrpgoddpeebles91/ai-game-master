@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlparse
 import json, threading, tempfile
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[2]
-assert 'advanced-search.js?v=113' in (ROOT/'index.html').read_text()
+assert 'advanced-search.js?v=114' in (ROOT/'index.html').read_text()
 assert "'advanced-search.js'" in (ROOT/'sw.js').read_text()
 assert "case 'advanced':window.ProbyAdvanced.show(k);break;" in (ROOT/'app.js').read_text()
 class Quiet(SimpleHTTPRequestHandler):

@@ -28,7 +28,7 @@ visible = html + '\n' + manifest
 for phrase in ('Safari', 'Add to Home Screen', 'Open as Web App', 'full library backup', 'restore it from Backlog'):
     assert phrase.lower() in visible.lower(), f'missing iOS install guidance: {phrase}'
 assert 'display": "standalone"' in manifest
-assert 'agm-shell-v113' in sw and "sw.js?v=113" in pwa
+assert 'agm-shell-v114' in sw and "sw.js?v=114" in pwa
 assert all(k in sw for k in ('index.html', 'manifest.webmanifest', 'icon-192.png'))
 
 node_test = r'''const fs=require('fs'),vm=require('vm'),assert=require('assert');
@@ -42,7 +42,7 @@ function setup(hasController){
  vm.runInNewContext(source,ctx);
  return {events,swEvents,els,get reloaded(){return reloaded},get registered(){return registered},ctx};
 }
-let first=setup(false);assert.equal(first.registered,'sw.js?v=113');first.swEvents.controllerchange();assert.equal(first.els['#updateApp'].hidden,true,'first install must not show an update notice');
+let first=setup(false);assert.equal(first.registered,'sw.js?v=114');first.swEvents.controllerchange();assert.equal(first.els['#updateApp'].hidden,true,'first install must not show an update notice');
 let update=setup(true);update.ctx.localStorage.setItem('library','saved-backlog');update.swEvents.controllerchange();assert.equal(update.els['#updateApp'].hidden,false,'update should be offered when an existing controller changes');update.els['#updateApp'].handlers.click();assert.equal(update.reloaded,true);assert.equal(update.ctx.localStorage.getItem('library'),'saved-backlog','reload handler must preserve local data');
 let prevented=false;update.events.beforeinstallprompt({preventDefault(){prevented=true},prompt(){return Promise.resolve()},userChoice:Promise.resolve({outcome:'accepted'})});assert(prevented);assert.equal(update.els['#installApp'].hidden,false);update.events.appinstalled();assert.equal(update.els['#installApp'].hidden,true);
 console.log('PWA install guidance, first-install/update distinction, install prompt and reload-with-local-data checks passed');'''

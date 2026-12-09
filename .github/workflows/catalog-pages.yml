@@ -83,6 +83,8 @@ jobs:
         run: python3 .github/catalog-tests/advanced_search_test.py
       - name: Check query-wide chronological discovery
         run: python3 .github/catalog-tests/advanced_date_order_test.py
+      - name: Check title discovery, safe literals and portable filters
+        run: python3 .github/catalog-tests/advanced_title_test.py
       - name: Check portable discovery result exports
         run: python3 .github/catalog-tests/discovery_export_test.py
       - name: Check mode engine and series discovery intersections
