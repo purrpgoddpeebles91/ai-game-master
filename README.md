@@ -1,5 +1,7 @@
 # ProbyGames — Game Database & Tracker
 
+**[Open the public ProbyGames website](https://purrpgoddpeebles91.github.io/ai-game-master/)**
+
 ## v113: portable discovery results
 
 Advanced search exports the loaded result set as structured JSON or spreadsheet-friendly UTF-8 CSV. Both retain applied filters (not unsubmitted form edits), source links, query links, retrieval time and scope; JSON also records whether more pages were available or the last page failed. CSV repeats that context per record and neutralizes formula-like values. Exports are local, fetch no extra records, omit all private library data, and do not imply a complete catalogue. The export buttons remain disabled during loading or when no records are loaded. Existing saved-search bookmarks and library backups remain separate and unchanged.
